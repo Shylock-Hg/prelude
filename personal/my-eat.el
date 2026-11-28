@@ -26,10 +26,15 @@
 
 ;; ncurses `clear' sends E3 (CSI 3 J) when the terminal advertises it.
 ;; Eat understands that sequence, but its bundled terminfo omits E3.
-;; Compile a private copy so only programs running in Eat see it.
+;; Compile an Eat-specific copy with that capability.
 (defvar my-eat-terminfo-directory
   (expand-file-name ".cache/eat-terminfo/" user-emacs-directory)
   "Private terminfo directory for Eat terminals.")
+
+(defvar my-eat-user-terminfo-directory
+  (unless (eq system-type 'windows-nt)
+    (expand-file-name "~/.terminfo/"))
+  "User terminfo directory for external programs, or nil to skip linking.")
 
 (defun my-eat--terminfo-source ()
   "Return Eat's bundled terminfo source, or signal an error."
@@ -53,8 +58,27 @@
         (insert "\n  E3=\\E[3J,")))
     (buffer-string)))
 
+(defun my-eat--link-terminfo (entries)
+  "Link compiled ENTRIES into the user terminfo database.
+An already-running GPG agent can launch pinentry on Eat's PTY without
+inheriting Eat's TERMINFO.  Ncurses can find the entries here instead."
+  (let ((directory (expand-file-name "e/" my-eat-user-terminfo-directory)))
+    (condition-case err
+        (progn
+          (make-directory directory t)
+          (dolist (name entries)
+            (let ((link (expand-file-name name directory))
+                  (compiled (expand-file-name (concat "e/" name)
+                                              my-eat-terminfo-directory)))
+              (unless (or (file-exists-p link) (file-symlink-p link))
+                (condition-case nil
+                    (make-symbolic-link compiled link)
+                  (file-already-exists nil))))))
+      (file-error
+       (display-warning 'my-eat (error-message-string err))))))
+
 (defun my-eat--configure-terminfo ()
-  "Compile Eat terminfo with E3 and use it for Eat subprocesses."
+  "Compile Eat terminfo with E3 and make its entries available."
   (let* ((source (my-eat--terminfo-source))
          (generated (expand-file-name "eat-with-e3.ti"
                                       my-eat-terminfo-directory))
@@ -82,9 +106,16 @@
         (insert contents))
       (with-current-buffer (get-buffer-create "*Eat terminfo build*")
         (erase-buffer)
+        ;; The build buffer may outlive the directory it was created in.  The
+        ;; compiled paths are absolute, so run tic from a directory that exists.
+        (setq default-directory my-eat-terminfo-directory)
         (unless (eq 0 (call-process "tic" nil t nil "-x" "-o"
                                     my-eat-terminfo-directory generated))
           (error "Cannot compile Eat terminfo; see *Eat terminfo build*"))))
+    ;; Link on every run so deleted user entries are restored even when the
+    ;; private compilation is already current.
+    (when my-eat-user-terminfo-directory
+      (my-eat--link-terminfo entries))
     (setq eat-term-terminfo-directory my-eat-terminfo-directory)))
 
 (my-eat--configure-terminfo)

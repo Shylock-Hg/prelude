@@ -84,6 +84,9 @@ precedence over a minor mode's normal-state binding. The toggle key is reserved
 for Emacs inside Eat, and a real PTY survives toggling, opening several
 sessions and running a shell command. The terminfo test checks that `clear`
 emits the scrollback erase sequence and that a missing compiled entry is rebuilt.
+It also verifies that external programs such as GPG pinentry can discover the
+entries through `~/.terminfo`, which the configuration populates with links to
+the compiled entries. Existing entries in the user database take precedence.
 
 Evil `i`, `a`, `A`, `x`, `X`, counted deletion and change operators are
 checked against a live Bash command, including its executed result. Regression

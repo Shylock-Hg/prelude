@@ -89,6 +89,47 @@
       (setq eat-term-terminfo-directory original)
       (delete-directory directory t))))
 
+(ert-deftest my-eat-terminfo-is-visible-outside-eat ()
+  "External processes can find Eat terminfo through the user database."
+  (skip-unless (and (executable-find "tic") (executable-find "infocmp")))
+  (let* ((directory (make-temp-file "my-eat-user-terminfo-" t))
+         (default-directory (file-name-as-directory
+                             (expand-file-name default-directory)))
+         (my-eat-terminfo-directory (expand-file-name "cache/" directory))
+         (my-eat-user-terminfo-directory
+          (expand-file-name ".terminfo/" directory))
+         (existing (expand-file-name "e/eat-color"
+                                    my-eat-user-terminfo-directory))
+         (linked (expand-file-name "e/eat-truecolor"
+                                  my-eat-user-terminfo-directory))
+         (original eat-term-terminfo-directory)
+         (process-environment (copy-sequence process-environment)))
+    (unwind-protect
+        (progn
+          (setenv "HOME" directory)
+          (setenv "TERMINFO" nil)
+          (setenv "TERMINFO_DIRS" nil)
+          (make-directory (file-name-directory existing) t)
+          (with-temp-file existing (insert "existing entry"))
+          (my-eat--configure-terminfo)
+          (should (equal (file-symlink-p linked)
+                         (expand-file-name "e/eat-truecolor"
+                                           my-eat-terminfo-directory)))
+          ;; A deleted link is restored even when the private compilation is
+          ;; already current, for example after upgrading from an older
+          ;; configuration that did not populate the user database.
+          (delete-file linked)
+          (my-eat--configure-terminfo)
+          (should (equal (file-symlink-p linked)
+                         (expand-file-name "e/eat-truecolor"
+                                           my-eat-terminfo-directory)))
+          (should (equal 0 (call-process "infocmp" nil nil nil "eat-truecolor")))
+          (with-temp-buffer
+            (insert-file-contents existing)
+            (should (equal (buffer-string) "existing entry"))))
+      (setq eat-term-terminfo-directory original)
+      (delete-directory directory t))))
+
 (ert-deftest my-eat-reserves-the-toggle-key ()
   "The toggle key is not swallowed by Eat and is bound to the toggle."
   (should (member (vconcat (kbd my-eat-toggle-key))

@@ -35,6 +35,8 @@
 (unwind-protect
     (require 'my-config)
   (advice-remove 'server-start #'ignore))
+(defvar my-eat-user-terminfo-directory nil
+  "Keep bootstrap from writing to the real user terminfo database.")
 (require 'my-eat)
 
 (provide 'my-eat-test-bootstrap)
