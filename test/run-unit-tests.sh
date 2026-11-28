@@ -65,6 +65,10 @@ emacs --batch -Q -L personal \
   -l test/my-pilish-test.el \
   -f ert-run-tests-batch-and-exit
 
+emacs --batch -Q -L personal \
+  -l test/my-evil-magit-test.el \
+  -f ert-run-tests-batch-and-exit
+
 emacs --batch -Q -l test/my-startup-profile-test.el \
   -f ert-run-tests-batch-and-exit
 

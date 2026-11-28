@@ -47,6 +47,8 @@
 
 ### Bugs fixed
 
+- [#78](https://forgejo.shylockhg.me/shylock/prelude/issues/78): Use `h`/`l` for horizontal movement in Magit buffers, including diff buffers, while keeping the original help, log and log-refresh commands on `H`, `L` and `C-l`.
+
 - Resolve Company child-frame keystrokes in the personal configuration after
   command redirection, preventing `u` from invoking Evil undo while inserting text.
 

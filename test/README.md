@@ -1,5 +1,22 @@
 # Personal configuration regression tests
 
+## Magit horizontal movement
+
+With Magit, Evil and Evil Collection installed, run the integration test from
+the repository root:
+
+```sh
+PRELUDE_ELPA_DIR=/path/to/elpa \
+  emacs --batch -Q -L personal -l test/my-evil-magit-test.el \
+  -f ert-run-tests-batch-and-exit
+```
+
+The test loads the real `personal/my-evil-magit.el` with unrelated Prelude
+modules stubbed. It checks that `h`/`l` move horizontally in Magit diff, status
+and log buffers while the original help, log and log-refresh commands remain
+available on `H`, `L` and `C-l`. When `PRELUDE_ELPA_DIR` is unset, the test uses
+`elpa` in the checkout and is skipped if the packages are not installed.
+
 ## Company child-frame key dispatch
 
 With Company (including `company-childframe`) and Evil installed,
