@@ -20,6 +20,9 @@
 ;; Enable all follow modes (so Treemacs always shows current file/project)
 (use-package treemacs
   :ensure t
+  :init
+  ;; Keep the sidebar in a normal split to avoid invalid side-window layouts.
+  (setq treemacs-display-in-side-window nil)
   :config
   (setq treemacs-follow-mode t
         treemacs-tag-follow-mode t
