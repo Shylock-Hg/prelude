@@ -50,7 +50,8 @@ The runner fetches the exact commits in [the dependency manifest](dependencies.t
 on its first run. Sources are cached under
 `${XDG_CACHE_HOME:-$HOME/.cache}/prelude/test-dependencies`; set
 `PRELUDE_TEST_DEPS_DIR` to override this location. Later runs reuse the cache
-without fetching. No Prelude startup or ELPA installation is needed.
+without fetching. The Treemacs and Magit integration tests use packages in
+`elpa` or `PRELUDE_ELPA_DIR` and skip when those packages are missing.
 GNU Emacs, Git, `sh`, `tic`, `infocmp`, and `clear` must be installed.
 The graphical reader smoke still requires MuPDF and a graphical Emacs.
 

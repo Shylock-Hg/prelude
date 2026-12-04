@@ -1,6 +1,14 @@
-;;; -*- lexical-binding: t -*-
+;;; my-treemacs.el --- Personal Treemacs configuration -*- lexical-binding: t; -*-
+
+;;; Commentary:
+;; Configure the file sidebar and its interaction with bottom popups.
+
+;;; Code:
 
 (require 'prelude-packages)
+
+;; Let the Treemacs side window keep its full height beside bottom popups.
+(setq window-sides-vertical t)
 
 ;; Emacs shows this buffer while confirming exit with active processes.
 ;; Keep it in its own bottom side window so displaying and quitting it
@@ -11,6 +19,14 @@
                (side . bottom)
                (slot . 0)))
 
+(with-eval-after-load 'transient
+  ;; Keep menus such as Magit diff in the main window area so opening
+  ;; or dismissing a menu does not create or remove a side window.
+  (setq transient-display-buffer-action
+        '(display-buffer-at-bottom
+          (dedicated . t)
+          (inhibit-same-window . t))))
+
 (prelude-require-packages '(treemacs treemacs-evil
                             treemacs-persp treemacs-projectile
                             nerd-icons treemacs-nerd-icons
@@ -20,9 +36,6 @@
 ;; Enable all follow modes (so Treemacs always shows current file/project)
 (use-package treemacs
   :ensure t
-  :init
-  ;; Keep the sidebar in a normal split to avoid invalid side-window layouts.
-  (setq treemacs-display-in-side-window nil)
   :config
   (setq treemacs-follow-mode t
         treemacs-tag-follow-mode t
@@ -67,3 +80,4 @@
   (treemacs-start-on-boot))
 
 (provide 'my-treemacs)
+;;; my-treemacs.el ends here
