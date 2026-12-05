@@ -1,6 +1,6 @@
-;;; prelude-clojure.el --- Emacs Prelude: Clojure programming configuration.
+;;; prelude-clojure.el --- Emacs Prelude: Clojure programming configuration.  -*- lexical-binding: t; -*-
 ;;
-;; Copyright © 2011-2025 Bozhidar Batsov
+;; Copyright © 2011-2026 Bozhidar Batsov
 ;;
 ;; Author: Bozhidar Batsov <bozhidar@batsov.com>
 ;; URL: https://github.com/bbatsov/prelude
@@ -32,32 +32,43 @@
 ;;; Code:
 
 (require 'prelude-lisp)
-(prelude-require-packages '(clojure-mode cider))
 
-(with-eval-after-load 'clojure-mode
-  (defun prelude-clojure-mode-defaults ()
-    (subword-mode +1)
-    (run-hooks 'prelude-lisp-coding-hook))
+(defun prelude-clojure-setup ()
+  "Set up a Clojure buffer."
+  (subword-mode +1)
+  (prelude-lisp-coding-setup)
+  (run-hooks 'prelude-clojure-mode-hook))
 
-  (setq prelude-clojure-mode-hook 'prelude-clojure-mode-defaults)
+(make-obsolete-variable 'prelude-clojure-mode-hook
+                        "use `clojure-mode-hook' and `clojure-ts-mode-hook' instead."
+                        "2.2.0")
 
-  (add-hook 'clojure-mode-hook (lambda ()
-                                 (run-hooks 'prelude-clojure-mode-hook))))
+(defun prelude-cider-repl-setup ()
+  "Set up a CIDER REPL buffer."
+  (subword-mode +1)
+  (prelude-interactive-lisp-coding-setup)
+  (run-hooks 'prelude-cider-repl-mode-hook))
 
-(with-eval-after-load 'cider
-  (setq nrepl-log-messages t)
+(make-obsolete-variable 'prelude-cider-repl-mode-hook
+                        "use `cider-repl-mode-hook' instead."
+                        "2.2.0")
 
-  (add-hook 'cider-mode-hook 'eldoc-mode)
+;; For tree-sitter support on Emacs 30+, install clojure-ts-mode
+;; separately; it remaps clojure-mode buffers when it's present.
+(use-package clojure-mode
+  :ensure t
+  :defer t)
 
-  (defun prelude-cider-repl-mode-defaults ()
-    (subword-mode +1)
-    (run-hooks 'prelude-interactive-lisp-coding-hook))
+;; CIDER: Clojure Interactive Development Environment that Rocks.
+;; (To debug it, set `nrepl-log-messages' to log all nREPL messages.)
+(use-package cider
+  :ensure t
+  :defer t)
 
-  (setq prelude-cider-repl-mode-hook 'prelude-cider-repl-mode-defaults)
-
-  (add-hook 'cider-repl-mode-hook (lambda ()
-                                    (run-hooks 'prelude-cider-repl-mode-hook))))
+(add-hook 'clojure-mode-hook #'prelude-clojure-setup -50)
+;; clojure-ts-mode isn't built on clojure-mode
+(add-hook 'clojure-ts-mode-hook #'prelude-clojure-setup -50)
+(add-hook 'cider-repl-mode-hook #'prelude-cider-repl-setup -50)
 
 (provide 'prelude-clojure)
-
 ;;; prelude-clojure.el ends here

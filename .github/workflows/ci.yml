@@ -41,6 +41,19 @@ jobs:
         run: emacs --batch --load init.el
       - name: run unit tests
         run: test/run-unit-tests.sh
+      - name: run upstream tests with a clean personal configuration
+        run: |
+          config=$(mktemp -d)
+          trap 'rm -rf "$config"' EXIT
+          cp personal/.dir-locals.el "$config/"
+          touch "$config/prelude-modules.el"
+          PRELUDE_CI_PERSONAL_DIR="$config" emacs --batch \
+            --eval '(setq prelude-personal-dir (getenv "PRELUDE_CI_PERSONAL_DIR"))' \
+            --load init.el --load test/prelude-load-test.el
+          PRELUDE_CI_PERSONAL_DIR="$config" emacs --batch \
+            --eval '(setq prelude-personal-dir (getenv "PRELUDE_CI_PERSONAL_DIR"))' \
+            --load init.el --load test/prelude-test.el -f ert-run-tests-batch-and-exit
+          sh test/prelude-installer-test.sh
       - name: exercise emacs-reader in a graphical Emacs
         run: |
           timeout --signal=TERM --kill-after=30s 10m \

@@ -32,7 +32,7 @@
 
   (add-hook 'rust-mode-hook 'eglot-ensure)
 
-  (defun prelude-rust-mode-defaults ()
+  (defun my-rust-mode-defaults ()
     (setq rust-mode-treesitter-derive t)
 
     ;; format on save
@@ -56,10 +56,7 @@
     ;; CamelCase aware editing operations
     (subword-mode +1))
 
-  (setq prelude-rust-mode-hook 'prelude-rust-mode-defaults)
-
-  (add-hook 'rust-mode-hook (lambda ()
-                              (run-hooks 'prelude-rust-mode-hook))))
+  (add-hook 'rust-mode-hook #'my-rust-mode-defaults))
 
 (setq eglot-autoshutdown t)
 (setq company-idle-delay 0.1)

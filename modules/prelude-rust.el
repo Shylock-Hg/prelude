@@ -1,6 +1,7 @@
-;;; prelude-rust.el --- Emacs Prelude: Rust programming support.
+;;; prelude-rust.el --- Emacs Prelude: Rust programming support.  -*- lexical-binding: t; -*-
 ;;
 ;; Authors: Doug MacEachern, Manoel Vilela, Ben Alex, Daniel Gerlach
+;; URL: https://github.com/bbatsov/prelude
 
 ;; This file is not part of GNU Emacs.
 
@@ -36,49 +37,53 @@
 ;; * rust-analyzer as lsp server needs to be in global path, see:
 ;; https://rust-analyzer.github.io/manual.html#rust-analyzer-language-server-binary
 
-
-(prelude-require-packages '(rust-ts-mode
-                            cargo
-                            flycheck-rust
-                            yasnippet
-                            ron-mode))
-
-(require 'tree-sitter)
-(require 'tree-sitter-langs)
-
+;; Disable super-save in Rust buffers: auto-saving triggers
+;; lsp-format-buffer, which causes severe hangs during autocomplete
 (add-to-list 'super-save-predicates
-             (lambda () (not (eq major-mode 'rust-ts-mode))))
+             (lambda () (not (derived-mode-p 'rust-ts-mode 'rust-mode))))
 
-(with-eval-after-load 'rust-mode
-  (add-hook 'rust-mode-ts-hook 'cargo-minor-mode)
-  (add-hook 'flycheck-mode-hook 'flycheck-rust-setup)
+;; Built-in tree-sitter mode for Rust (requires rust grammar)
+;; (rust-mode is only used if it's installed, e.g. from older Preludes)
+(prelude-treesit-auto-mode "\\.rs\\'" 'rust 'rust-ts-mode 'rust-mode)
 
-  ;; enable lsp for rust, by default it uses rust-analyzer as lsp server
-  (add-hook 'rust-mode-ts-hook 'lsp)
+;; Interface to Cargo commands (C-c C-c C-b to build, etc.)
+(use-package cargo
+  :ensure t
+  :defer t)
 
-  (defun prelude-rust-mode-defaults ()
-    ;; format on save
-    (setq rust-format-on-save t)
+(defun prelude-rust-setup ()
+  "Set up a Rust buffer."
+  (cargo-minor-mode +1)
+  ;; format before save (rust-analyzer runs rustfmt)
+  (add-hook 'before-save-hook #'prelude-lsp-format-on-save nil t)
+  ;; CamelCase aware editing operations
+  (subword-mode +1)
+  (prelude-lsp-enable)
+  (run-hooks 'prelude-rust-mode-hook))
 
-    ;; lsp settings
-    (setq
-     ;; enable macro expansion
-     lsp-rust-analyzer-proc-macro-enable t
-     lsp-rust-analyzer-experimental-proc-attr-macros t)
+(make-obsolete-variable 'prelude-rust-mode-hook
+                        "use `rust-ts-mode-hook' (or `rust-mode-hook' for rust-mode) instead."
+                        "2.2.0")
 
-    ;; Prevent #! from chmodding rust files to be executable
-    (remove-hook 'after-save-hook 'executable-make-buffer-file-executable-if-script-p)
+(defun prelude-rust-fallback-setup ()
+  "Set up a `rust-mode' buffer, unless it's built on `rust-ts-mode'.
+`rust-mode' can be, and then the setup has run from the hook of
+`rust-ts-mode' already."
+  (unless (derived-mode-p 'rust-ts-mode)
+    (prelude-rust-setup)))
 
-    ;; snippets are required for correct lsp autocompletions
-    (yas-minor-mode)
+(add-hook 'rust-ts-mode-hook #'prelude-rust-setup -50)
+(add-hook 'rust-mode-hook #'prelude-rust-fallback-setup -50)
 
-    ;; CamelCase aware editing operations
-    (subword-mode +1))
+;; Configures Flycheck to use cargo/clippy for Rust diagnostics
+(use-package flycheck-rust
+  :ensure t
+  :hook (flycheck-mode . flycheck-rust-setup))
 
-  (setq prelude-rust-mode-hook 'prelude-rust-mode-defaults)
-
-  (add-hook 'rust-mode-ts-hook (lambda ()
-                              (run-hooks 'prelude-rust-mode-hook))))
+;; Major mode for Rusty Object Notation (.ron) files
+(use-package ron-mode
+  :ensure t
+  :defer t)
 
 (provide 'prelude-rust)
 ;;; prelude-rust.el ends here

@@ -1,11 +1,10 @@
-;;; init.el --- Prelude's configuration entry point. -*- no-byte-compile: t; lexical-binding: t; -*-
-
+;;; init.el --- Prelude's configuration entry point.  -*- no-byte-compile: t; lexical-binding: t; -*-
 ;;
-;; Copyright (c) 2011-2025 Bozhidar Batsov
+;; Copyright (c) 2011-2026 Bozhidar Batsov
 ;;
 ;; Author: Bozhidar Batsov <bozhidar@batsov.com>
 ;; URL: https://github.com/bbatsov/prelude
-;; Version: 1.1.0
+;; Version: 2.2.1
 ;; Keywords: convenience
 
 ;; This file is not part of GNU Emacs.
@@ -46,8 +45,8 @@
 
 (message "[Prelude] Prelude is powering up... Be patient, Master %s!" prelude-user)
 
-(when (version< emacs-version "25.1")
-  (error "[Prelude] Prelude requires GNU Emacs 25.1 or newer, but you're running %s" emacs-version))
+(when (version< emacs-version "29.1")
+  (error "[Prelude] Prelude requires GNU Emacs 29.1 or newer, but you're running %s" emacs-version))
 
 ;; Always load newest byte code
 (setq load-prefer-newer t)
@@ -66,13 +65,17 @@ Users of Emacs Prelude are encouraged to keep their personal configuration
 changes in this directory.  All Emacs Lisp files there are loaded automatically
 by Prelude.")
 (defvar prelude-personal-preload-dir (expand-file-name "preload" prelude-personal-dir)
-  "This directory is for your personal configuration, that you want loaded before Prelude.")
+  "This directory is for personal configuration that's loaded before Prelude.")
 (defvar prelude-vendor-dir (expand-file-name "vendor" prelude-dir)
   "This directory houses packages that are not yet available in ELPA (or MELPA).")
 (defvar prelude-savefile-dir (expand-file-name "savefile" user-emacs-directory)
   "This folder stores all the automatically generated save/history-files.")
 (defvar prelude-modules-file (expand-file-name "prelude-modules.el" prelude-personal-dir)
   "This file contains a list of modules that will be loaded by Prelude.")
+(defvar prelude-personal-early-init-file (expand-file-name "early-init.el" prelude-personal-dir)
+  "Your personal early init file, loaded from Prelude's early-init.el.")
+(defvar my-modules-file (expand-file-name "my-modules.el" prelude-personal-dir)
+  "Entry point for the fork's personal modules.")
 (defvar prelude-override-package-user-dir t
   "By default prelude installs downloaded packages in <prelude-dir>/elpa.
    Set to nil to override this behaviour")
@@ -96,10 +99,8 @@ by Prelude.")
 (add-to-list 'load-path prelude-personal-dir)
 (prelude-add-subfolders-to-load-path prelude-vendor-dir)
 
-;; reduce the frequency of garbage collection by making it happen on
-;; each 50MB of allocated data (the default is on every 0.76MB)
-(unless (boundp 'prelude--startup-gc-cons-threshold)
-  (setq gc-cons-threshold 50000000))
+;; the garbage collection threshold is tuned in early-init.el (raised
+;; during startup, restored to a modest value once startup is over)
 
 ;; warn when opening files bigger than 100MB
 (setq large-file-warning-threshold 100000000)
@@ -110,18 +111,65 @@ by Prelude.")
   (add-to-list 'load-path prelude-personal-preload-dir)
   (mapc 'load (directory-files-recursively prelude-personal-preload-dir "^[^#\.].*el$")))
 
+;; config changes made through the customize UI will be stored here
+(setq custom-file (expand-file-name "custom.el" prelude-personal-dir))
+
+(defun prelude-saved-options (file)
+  "Return the Prelude options that Customize has saved in FILE.
+The result is an alist of (OPTION . VALUE), with an entry for every
+variable set by a `custom-set-variables' form whose name starts with
+\"prelude-\".  Nothing else in FILE is evaluated."
+  (let ((options nil))
+    (when (file-readable-p file)
+      (with-temp-buffer
+        (insert-file-contents file)
+        (condition-case nil
+            (while t
+              (let ((form (read (current-buffer))))
+                (when (eq (car-safe form) 'custom-set-variables)
+                  (dolist (arg (cdr form))
+                    ;; ARG is (quote (OPTION EXPRESSION ...))
+                    (let ((spec (car-safe (cdr-safe arg))))
+                      (when (and (symbolp (car-safe spec))
+                                 (string-prefix-p "prelude-" (symbol-name (car spec))))
+                        ;; a value we can't compute yet shouldn't cost
+                        ;; us the options that follow it
+                        (condition-case err
+                            (push (cons (car spec) (eval (cadr spec) t)) options)
+                          (error
+                           (message "[Prelude] Can't use the saved value of %s yet: %s"
+                                    (car spec) (error-message-string err))))))))))
+          ;; the end of the file, or something we can't read
+          (error nil))))
+    (nreverse options)))
+
+;; Many of Prelude's options are consulted while its core is being
+;; loaded.  `custom-file' as a whole is loaded only afterwards, together
+;; with the rest of the personal config: people keep all sorts of code
+;; in it, and its settings are supposed to override Prelude's.  So that
+;; Prelude's own options can still be set with the customize UI, we pick
+;; just those out of the file now.  Whatever a preload file has set is
+;; left alone.
+(let ((saved (prelude-saved-options custom-file)))
+  (dolist (option (seq-remove #'boundp (delete-dups (mapcar #'car saved))))
+    ;; if an option is there more than once, the last value counts, as
+    ;; it will when the file is loaded
+    (set-default option (cdr (assq option (reverse saved))))))
+
 (message "[Prelude] Loading Prelude's core modules...")
 
 ;; load the core stuff
 (require 'prelude-packages)
-;; Let the personal theme supply a default before the UI enables it.
 (require 'my-theme nil t)
 (require 'prelude-custom)  ;; Needs to be loaded before core, editor and ui
 (require 'prelude-ui)
 (require 'prelude-core)
+(require 'prelude-treesit)
 (require 'prelude-mode)
 (require 'prelude-editor)
 (require 'prelude-global-keybindings)
+(require 'prelude-welcome)
+(require 'prelude-doctor)
 
 ;; macOS specific settings
 (when (eq system-type 'darwin)
@@ -149,24 +197,29 @@ by Prelude.")
   (message "[Prelude] You should copy this file to your personal configuration folder and tweak it to your liking")
   (load (expand-file-name "sample/prelude-modules.el" prelude-dir)))
 
-;; config changes made through the customize UI will be stored here
-(setq custom-file (expand-file-name "custom.el" prelude-personal-dir))
+(prelude-check-module-conflicts)
 
-;; my-modules.el
-(setq my-modules-file (expand-file-name "my-modules.el" prelude-personal-dir))
-
-;; load the personal settings (this includes `custom-file')
 (when (file-exists-p prelude-personal-dir)
   (message "[Prelude] Loading personal configuration files in %s..." prelude-personal-dir)
-  (load my-modules-file))
+  (if (file-exists-p my-modules-file)
+      (progn
+        (load custom-file 'noerror 'nomessage)
+        (load my-modules-file))
+    (mapc 'load (seq-difference
+                 (directory-files prelude-personal-dir 't "^[^#\.].*\\.el$")
+                 (list prelude-modules-file prelude-personal-early-init-file)))))
+
+;; Emacs 30+ won't let Flycheck and Flymake byte-compile Emacs Lisp it
+;; doesn't trust, and Prelude runs the code in these dirs anyway.  This
+;; comes after `custom-file', which can set `trusted-content' as a
+;; whole.  Trusted directories are matched against abbreviated true names.
+(when (and (boundp 'trusted-content) (listp trusted-content))
+  (dolist (dir (list prelude-core-dir prelude-modules-dir prelude-personal-dir))
+    (add-to-list 'trusted-content
+                 (file-name-as-directory
+                  (abbreviate-file-name (file-truename dir))))))
 
 (message "[Prelude] Prelude is ready to do thy bidding, Master %s!" prelude-user)
-
-;; Patch security vulnerability in Emacs versions older than 25.3
-(when (version< emacs-version "25.3")
-  (with-eval-after-load "enriched"
-    (defun enriched-decode-display-prop (start end &optional param)
-      (list start end))))
 
 (prelude-eval-after-init
  ;; greet the use with some useful tip

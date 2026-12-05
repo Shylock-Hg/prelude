@@ -66,7 +66,6 @@
 
 (require 'prelude-c)
 ;; (require 'prelude-clojure)
-;; (require 'prelude-coffee)
 ;; (require 'prelude-common-lisp)
 ;; (require 'prelude-css)
 ;; (require 'prelude-dart)
@@ -80,7 +79,8 @@
 ;; (require 'prelude-latex)
 (require 'prelude-lisp) ;; Common setup for Lisp-like languages
 ;; (require 'prelude-literate-programming) ;; Setup for Literate Programming
-(require 'prelude-lsp) ;; Base setup for the Language Server Protocol
+;; Prelude core uses Eglot by default. Set `prelude-lsp-client' to `lsp-mode'
+;; in personal/preload to switch clients.
 ;; (require 'prelude-lua)
 ;; (require 'prelude-ocaml)
 ;; (require 'prelude-perl)

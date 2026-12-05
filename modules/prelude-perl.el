@@ -1,6 +1,6 @@
-;;; prelude-perl.el --- Emacs Prelude: decent Perl coding settings.
+;;; prelude-perl.el --- Emacs Prelude: decent Perl coding settings.  -*- lexical-binding: t; -*-
 ;;
-;; Copyright © 2011-2025 Bozhidar Batsov
+;; Copyright © 2011-2026 Bozhidar Batsov
 ;;
 ;; Author: Bozhidar Batsov <bozhidar@batsov.com>
 ;; URL: https://github.com/bbatsov/prelude
@@ -30,39 +30,60 @@
 
 ;;; Code:
 
+(defvar cperl-indent-level)
+(defvar cperl-continued-statement-offset)
+(defvar cperl-font-lock)
+(defvar cperl-electric-lbrace-space)
+(defvar cperl-electric-parens)
+(defvar cperl-electric-linefeed)
+(defvar cperl-electric-keywords)
+(defvar cperl-info-on-command-no-prompt)
+(defvar cperl-clobber-lisp-bindings)
+(defvar cperl-lazy-help-time)
+(defvar cperl-invalid-face)
+
 (require 'prelude-programming)
 
-;; use cperl-mode instead of perl-mode
-(defalias 'perl-mode 'cperl-mode)
+;; Prefer cperl-mode over perl-mode for all Perl files
+(add-to-list 'major-mode-remap-alist '(perl-mode . cperl-mode))
 
-(define-key 'help-command "P" 'cperl-perldoc)
+;; C-h P to look up Perl documentation
+(define-key 'help-command (kbd "P") 'cperl-perldoc)
 
-(defun prelude-cperl-mode-defaults ()
-  (setq cperl-indent-level 4)
-  (setq cperl-continued-statement-offset 8)
-  ;; cperl-hairy affects all those variables, but I prefer
-  ;; a more fine-grained approach as far as they are concerned
-  (setq cperl-font-lock t)
-  (setq cperl-electric-lbrace-space t)
-  (setq cperl-electric-parens nil)
-  (setq cperl-electric-linefeed nil)
-  (setq cperl-electric-keywords nil)
-  (setq cperl-info-on-command-no-prompt t)
-  (setq cperl-clobber-lisp-bindings t)
-  (setq cperl-lazy-help-time 3)
+(setq cperl-indent-level 4)
+(setq cperl-continued-statement-offset 8)
+;; Fine-grained control over electric behavior instead of the
+;; all-or-nothing cperl-hairy option
+(setq cperl-font-lock t)
+(setq cperl-electric-lbrace-space t)
+(setq cperl-electric-parens nil)
+(setq cperl-electric-linefeed nil)
+(setq cperl-electric-keywords nil)
+(setq cperl-info-on-command-no-prompt t)
+(setq cperl-clobber-lisp-bindings t)
+(setq cperl-lazy-help-time 3)
 
-  ;; if you want all the bells and whistles
-  ;; (setq cperl-hairy)
+;; Don't highlight trailing whitespace (Emacs 30+ cperl-mode follows
+;; `show-trailing-whitespace' instead, which is off by default)
+(when (< emacs-major-version 30)
+  (with-suppressed-warnings ((obsolete cperl-invalid-face))
+    (setq cperl-invalid-face nil)))
 
+;; Remove distracting background colors on array/hash variables
+(with-eval-after-load 'cperl-mode
   (set-face-background 'cperl-array-face nil)
-  (set-face-background 'cperl-hash-face nil)
-  (setq cperl-invalid-face nil))
+  (set-face-background 'cperl-hash-face nil))
 
-(setq prelude-cperl-mode-hook 'prelude-cperl-mode-defaults)
+(defun prelude-perl-setup ()
+  "Set up a Perl buffer."
+  (subword-mode +1)
+  (run-hooks 'prelude-cperl-mode-hook))
 
-(add-hook 'cperl-mode-hook (lambda ()
-                             (run-hooks 'prelude-cperl-mode-hook)) t)
+(make-obsolete-variable 'prelude-cperl-mode-hook
+                        "use `cperl-mode-hook' instead."
+                        "2.2.0")
+
+(add-hook 'cperl-mode-hook #'prelude-perl-setup -50)
 
 (provide 'prelude-perl)
-
 ;;; prelude-perl.el ends here

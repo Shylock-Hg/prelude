@@ -77,8 +77,8 @@
         (with-temp-buffer
           (when local-hook
             (add-hook 'after-save-hook #'ignore nil t))
-          (prelude-rust-mode-defaults)
-          (prelude-rust-mode-defaults)
+          (my-rust-mode-defaults)
+          (my-rust-mode-defaults)
           (should rust-format-on-save)
           (should (local-variable-p 'rust-format-on-save))
           (should-not (memq callback after-save-hook))

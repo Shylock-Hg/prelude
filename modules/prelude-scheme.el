@@ -1,6 +1,6 @@
-;;; prelude-scheme.el --- Emacs Prelude: Some defaults for Scheme.
+;;; prelude-scheme.el --- Emacs Prelude: Some defaults for Scheme.  -*- lexical-binding: t; -*-
 ;;
-;; Copyright © 2011-2025 Bozhidar Batsov
+;; Copyright © 2011-2026 Bozhidar Batsov
 ;;
 ;; Author: Bozhidar Batsov <bozhidar@batsov.com>
 ;; URL: https://github.com/bbatsov/prelude
@@ -29,20 +29,31 @@
 ;; Boston, MA 02110-1301, USA.
 
 ;;; Code:
-(prelude-require-package 'geiser)
 
 (require 'prelude-lisp)
-(require 'geiser)
 
-;; geiser replies on a REPL to provide autodoc and completion
-(setq geiser-mode-start-repl-p t)
+(defun prelude-scheme-setup ()
+  "Set up a Scheme buffer."
+  (prelude-lisp-coding-setup)
+  (run-hooks 'prelude-scheme-mode-hook))
 
-;; keep the home clean
-(setq geiser-repl-history-filename
-      (expand-file-name "geiser-history" prelude-savefile-dir))
+(make-obsolete-variable 'prelude-scheme-mode-hook
+                        "use `scheme-mode-hook' instead."
+                        "2.2.0")
 
-(add-hook 'scheme-mode-hook (lambda () (run-hooks 'prelude-lisp-coding-hook)))
+;; Geiser: REPL-driven development for Scheme (Guile, Chicken, Chez,
+;; Racket, etc.)
+(use-package geiser
+  :ensure t
+  :defer t
+  :custom
+  ;; Auto-start a REPL for autodoc and completion
+  (geiser-mode-start-repl-p t)
+  ;; Keep history out of ~/.emacs.d
+  (geiser-repl-history-filename
+   (expand-file-name "geiser-history" prelude-savefile-dir)))
+
+(add-hook 'scheme-mode-hook #'prelude-scheme-setup -50)
 
 (provide 'prelude-scheme)
-
 ;;; prelude-scheme.el ends here

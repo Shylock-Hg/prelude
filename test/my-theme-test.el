@@ -65,6 +65,7 @@
                                        (and prelude-theme (list prelude-theme))))
                         feature)
                        ((or 'prelude-mode 'prelude-editor 'prelude-global-keybindings
+                            'prelude-treesit 'prelude-welcome 'prelude-doctor
                             'prelude-linux 'prelude-macos 'prelude-wsl 'prelude-windows)
                         feature)
                        (_ (apply real-require feature args)))))
@@ -73,6 +74,9 @@
                      (unless (member (file-name-nondirectory file)
                                      '("prelude-modules.el" "my-modules.el"))
                        (apply real-load file args))))
+                  ;; Compiled `use-package' forms call this function directly.
+                  ((symbol-function 'prelude-use-package-ensure) #'ignore)
+                  ((symbol-function 'prelude-check-module-conflicts) #'ignore)
                   ((symbol-function 'prelude-eval-after-init) #'ignore))
           (load (expand-file-name "init.el" my-theme-test--repo-root)))
       (delete-directory user-emacs-directory t))))

@@ -1,6 +1,6 @@
-;;; prelude-dart.el --- Emacs Prelude: Dart programming configuration.
+;;; prelude-dart.el --- Emacs Prelude: Dart programming configuration.  -*- lexical-binding: t; -*-
 ;;
-;; Copyright © 2011-2025 Bozhidar Batsov
+;; Copyright © 2011-2026 Bozhidar Batsov
 ;;
 ;; Author: Rafael Medina <rafaelmedina789@gmail.com>
 ;; URL: https://github.com/bbatsov/prelude
@@ -30,27 +30,42 @@
 
 ;;; Code:
 
-(require 'prelude-lsp)
-(prelude-require-packages '(lsp-dart))
+(defvar dap-launch-configuration-providers)
+(declare-function lsp-dart-define-key "lsp-dart")
+(declare-function lsp-dart-dap-setup "lsp-dart-dap")
+(declare-function lsp-dart-show-outline "lsp-dart-outline")
+(declare-function lsp-dart-show-flutter-outline "lsp-dart-outline")
 
-(with-eval-after-load 'lsp-dart
-  (add-hook 'dart-mode-hook #'lsp))
+(require 'prelude-programming)
 
-(with-eval-after-load 'dart-mode
-  (defun prelude-dart-mode-defaults ()
+(defun prelude-dart-setup ()
+  "Set up a Dart buffer."
+  (subword-mode +1)
+  (prelude-lsp-enable)
+  (run-hooks 'prelude-dart-mode-hook))
 
-    (setq dap-launch-configuration-providers  '(dap-debug-template-configurations-provider))
+(make-obsolete-variable 'prelude-dart-mode-hook
+                        "use `dart-mode-hook' instead."
+                        "2.2.0")
 
-    ;; Add to default dart-mode key bindings
+(use-package dart-mode
+  :ensure t
+  :defer t)
+
+;; Flutter-specific features on top of lsp-mode (outline views, DAP
+;; debugging, hot reload, etc.)
+(when (eq prelude-lsp-client 'lsp-mode)
+  (use-package lsp-dart
+    :ensure t
+    :defer t
+    :config
+    (setq dap-launch-configuration-providers
+          '(dap-debug-template-configurations-provider))
     (lsp-dart-define-key "s o" #'lsp-dart-show-outline)
     (lsp-dart-define-key "s f" #'lsp-dart-show-flutter-outline)
-    (lsp-dart-dap-setup))
+    (lsp-dart-dap-setup)))
 
-  (setq prelude-dart-mode-hook 'prelude-dart-mode-defaults)
-
-  (add-hook 'dart-mode-hook (lambda ()
-                            (run-hooks 'prelude-dart-mode-hook))))
+(add-hook 'dart-mode-hook #'prelude-dart-setup -50)
 
 (provide 'prelude-dart)
-
 ;;; prelude-dart.el ends here

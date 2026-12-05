@@ -51,7 +51,7 @@
                (module-file (expand-file-name
                              (concat "render-core" module-file-suffix) reader-dir))
                (autoload-file (expand-file-name "reader-autoloads.el" reader-dir))
-               (pdf-file (expand-file-name "docs/prelude-cheatsheet.pdf"
+               (pdf-file (expand-file-name "test/fixtures/reader-smoke.pdf"
                                            prelude-reader-smoke-root))
                (upstream-revision
                 (with-temp-buffer

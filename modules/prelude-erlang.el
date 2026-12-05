@@ -1,8 +1,9 @@
-;;; prelude-erlang.el --- Emacs Prelude: Erlang programming support.
+;;; prelude-erlang.el --- Emacs Prelude: Erlang programming support.  -*- lexical-binding: t; -*-
 ;;
-;; Copyright © 2011-2025 Gleb Peregud
+;; Copyright © 2011-2026 Gleb Peregud
 ;;
 ;; Author: Gleb Peregud <gleber.p@gmail.com>
+;; URL: https://github.com/bbatsov/prelude
 
 ;; This file is not part of GNU Emacs.
 
@@ -29,31 +30,31 @@
 
 ;;; Code:
 
+(defvar erlang-compile-function)
+
 (require 'prelude-programming)
-(prelude-require-packages '(erlang))
 
-(defcustom wrangler-path nil
-  "The location of wrangler elisp directory."
-  :group 'prelude-erlang
-  :type 'string
-  :safe 'stringp)
-
+;; Use Projectile's compile command instead of erlang-mode's default
 (when prelude-projectile
-  (require 'projectile))
+  (setq erlang-compile-function #'projectile-compile-project))
 
-(when (require 'erlang-start nil t)
+(defun prelude-erlang-setup ()
+  "Set up an Erlang buffer."
+  (subword-mode +1)
+  (prelude-lsp-enable)
+  (run-hooks 'prelude-erlang-mode-hook))
 
-  (with-eval-after-load 'erlang-mode
-    (flymake-mode))
+(make-obsolete-variable 'prelude-erlang-mode-hook
+                        "use `erlang-mode-hook' instead."
+                        "2.2.0")
 
-  (when (not (null wrangler-path))
-    (add-to-list 'load-path wrangler-path)
-    (require 'wrangler)))
+;; Major mode for Erlang.  Install erlang_ls for LSP support:
+;;   https://github.com/erlang-ls/erlang_ls
+(use-package erlang
+  :ensure t
+  :defer t)
 
-(when prelude-projectile
-  (add-hook 'erlang-mode-hook (lambda ()
-                                (setq erlang-compile-function 'projectile-compile-project))))
+(add-hook 'erlang-mode-hook #'prelude-erlang-setup -50)
 
 (provide 'prelude-erlang)
-
 ;;; prelude-erlang.el ends here

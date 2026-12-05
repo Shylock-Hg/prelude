@@ -1,6 +1,6 @@
-;;; prelude-company.el --- company-mode setup
+;;; prelude-company.el --- Emacs Prelude: Company setup.  -*- lexical-binding: t; -*-
 ;;
-;; Copyright © 2011-2025 Bozhidar Batsov
+;; Copyright © 2011-2026 Bozhidar Batsov
 ;;
 ;; Author: Bozhidar Batsov <bozhidar@batsov.com>
 ;; URL: https://github.com/bbatsov/prelude
@@ -29,22 +29,21 @@
 ;; Boston, MA 02110-1301, USA.
 
 ;;; Code:
-(prelude-require-packages '(company))
 
-(require 'company)
-(require 'diminish)
-
-(setq company-idle-delay 0.5)
-(setq company-show-numbers t)
-(setq company-tooltip-limit 10)
-(setq company-minimum-prefix-length 2)
-(setq company-tooltip-align-annotations t)
-;; invert the navigation direction if the the completion popup-isearch-match
-;; is displayed on top (happens near the bottom of windows)
-(setq company-tooltip-flip-when-above t)
-
-(global-company-mode 1)
-(diminish 'company-mode)
+(use-package company
+  :ensure t
+  :diminish
+  :custom
+  (company-idle-delay 0.5)
+  (company-show-quick-access t)
+  (company-tooltip-limit 10)
+  (company-minimum-prefix-length 2)
+  (company-tooltip-align-annotations t)
+  ;; invert the navigation direction if the the completion popup-isearch-match
+  ;; is displayed on top (happens near the bottom of windows)
+  (company-tooltip-flip-when-above t)
+  :init
+  (global-company-mode 1))
 
 (provide 'prelude-company)
 ;;; prelude-company.el ends here

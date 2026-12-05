@@ -1,6 +1,6 @@
-;;; prelude-selectrum.el --- Selectrum setup
+;;; prelude-terraform.el --- Emacs Prelude: Terraform programming support.  -*- lexical-binding: t; -*-
 ;;
-;; Copyright © 2011-2025 Bozhidar Batsov
+;; Copyright © 2011-2026 Bozhidar Batsov
 ;;
 ;; Author: Bozhidar Batsov <bozhidar@batsov.com>
 ;; URL: https://github.com/bbatsov/prelude
@@ -9,8 +9,7 @@
 
 ;;; Commentary:
 
-;; Selectrum-related config.  Selectrum is a smart framework for minibuffer
-;; completion/filtering/selection (think of ivy/ido).
+;; Prelude configuration for Terraform: terraform-mode and LSP.
 
 ;;; License:
 
@@ -30,25 +29,22 @@
 ;; Boston, MA 02110-1301, USA.
 
 ;;; Code:
-(prelude-require-packages '(selectrum selectrum-prescient))
 
-;;; Selectrum
-;;
-;; selectrum is a powerful alternative to the popular ido-mode and ivy-mode.
+(require 'prelude-programming)
 
-(require 'selectrum)
-(require 'selectrum-prescient)
-(require 'diminish)
+;; You may need to install the following on your system:
+;; * terraform (or tofu)
+;; * terraform-ls
 
-(selectrum-mode 1)
-(diminish 'selectrum-mode)
+(defun prelude-terraform-setup ()
+  "Set up a Terraform buffer."
+  (prelude-lsp-enable))
 
-;; to make sorting and filtering more intelligent
-(selectrum-prescient-mode +1)
+(use-package terraform-mode
+  :ensure t
+  :defer t)
 
-;; to save your command history on disk, so the sorting gets more
-;; intelligent over time
-(prescient-persist-mode +1)
+(add-hook 'terraform-mode-hook #'prelude-terraform-setup -50)
 
-(provide 'prelude-selectrum)
-;;; prelude-selectrum.el ends here
+(provide 'prelude-terraform)
+;;; prelude-terraform.el ends here

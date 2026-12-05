@@ -1,6 +1,6 @@
-;;; prelude-shell.el --- Emacs Prelude: sh-mode configuration.
+;;; prelude-shell.el --- Emacs Prelude: sh-mode configuration.  -*- lexical-binding: t; -*-
 ;;
-;; Copyright © 2011-2025 Bozhidar Batsov
+;; Copyright © 2011-2026 Bozhidar Batsov
 ;;
 ;; Author: Bozhidar Batsov <bozhidar@batsov.com>
 ;; URL: https://github.com/bbatsov/prelude
@@ -9,7 +9,7 @@
 
 ;;; Commentary:
 
-;; Some basic configuration for cc-mode and the modes derived from it.
+;; Some basic configuration for sh-mode.
 
 ;;; License:
 
@@ -30,20 +30,41 @@
 
 ;;; Code:
 
-(require 'sh-script)
+(require 'prelude-programming)
+
+(defvar sh-shell)
+
+;; Use bash-ts-mode when the tree-sitter grammar is available
+(prelude-treesit-remap 'bash 'sh-mode 'bash-ts-mode)
 
 ;; recognize prezto files as zsh scripts
-(defvar prelude-prezto-files '("zlogin" "zlogin" "zlogout" "zpreztorc" "zprofile" "zshenv" "zshrc"))
+(defvar prelude-prezto-files '("zlogin" "zlogout" "zpreztorc" "zprofile" "zshenv" "zshrc"))
 
-(mapc (lambda (file)
-        (add-to-list 'auto-mode-alist `(,(format "\\%s\\'" file) . sh-mode)))
-      prelude-prezto-files)
+(dolist (file prelude-prezto-files)
+  ;; the file itself, as found in prezto's runcoms directory, or a link
+  ;; to it in the home directory, e.g. ~/.zshrc
+  (add-to-list 'auto-mode-alist
+               (cons (concat "/\\.?" (regexp-quote file) "\\'") 'sh-mode)))
 
-(add-hook 'sh-mode-hook
-          (lambda ()
-            (if (and buffer-file-name
-                     (member (file-name-nondirectory buffer-file-name) prelude-prezto-files))
-                (sh-set-shell "zsh"))))
+(defun prelude-shell-setup ()
+  "Set up a shell script buffer."
+  (subword-mode +1)
+  ;; Auto-detect zsh for prezto files
+  (when (and buffer-file-name
+             (member (file-name-nondirectory buffer-file-name) prelude-prezto-files))
+    (sh-set-shell "zsh"))
+  ;; the language server only understands sh and bash
+  (when (or (derived-mode-p 'bash-ts-mode)
+            (memq sh-shell '(sh bash)))
+    (prelude-lsp-enable 'quiet))
+  (run-hooks 'prelude-sh-mode-hook))
+
+(make-obsolete-variable 'prelude-sh-mode-hook
+                        "use `sh-mode-hook' and `bash-ts-mode-hook' instead."
+                        "2.2.0")
+
+(add-hook 'sh-mode-hook #'prelude-shell-setup -50)
+(add-hook 'bash-ts-mode-hook #'prelude-shell-setup -50)
 
 (provide 'prelude-shell)
 ;;; prelude-shell.el ends here

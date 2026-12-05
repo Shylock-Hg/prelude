@@ -61,6 +61,10 @@ emacs --batch -Q -L personal \
   -l test/my-language-config-test.el \
   -f ert-run-tests-batch-and-exit
 
+emacs --batch -Q -L core -L personal \
+  -l test/my-ocaml-test.el \
+  -f ert-run-tests-batch-and-exit
+
 emacs --batch -Q -L personal \
   -l test/my-pilish-test.el \
   -f ert-run-tests-batch-and-exit

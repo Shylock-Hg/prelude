@@ -2,49 +2,46 @@
 
 !!! Note
 
-    This module builds on top of the shared [Programming](programming.md) module.
+    This module builds on top of the shared [Programming](programming.md)
+    module and the [LSP](lsp.md) module.
 
-## Overview
+## Package Prerequisites
 
-Prelude provides powerful out-of-the-box experience for programming in OCaml:
+You'll need [OPAM](https://opam.ocaml.org/) and the OCaml language
+server:
 
-- major-mode for editing OCaml code (`tuareg-mode`)
-- integration with `utop`, OCaml's modern top-level (you can think of it as a REPL)
-- linting via `flycheck` or `merlin`
-- code completion via `merlin`
+```sh
+opam install ocaml-lsp-server
+```
 
-You can get similar experience using OCaml's LSP server, but it's based on Merlin internally and the setup with LSP is a bit more involved.
+## OCaml Mode
 
-## Packages
+The module uses [neocaml](https://github.com/bbatsov/neocaml), a
+tree-sitter powered major mode for OCaml, which also comes with support
+for Dune files and utop. It installs the grammars it needs by itself.
 
-When the `prelude-ocaml` is enabled it will install 3 packages:
+`subword-mode` is enabled, so the editing commands understand
+`CamelCase`, and the language server takes care of completion, type
+information, diagnostics, navigation and refactoring. With Eglot (the
+default LSP client) the module also turns on
+[ocaml-eglot](https://github.com/tarides/ocaml-eglot), which adds the
+OCaml-specific features of the language server.
 
-- `tuareg-mode`
-- `utop`
-- `merlin`
-- `flycheck-ocaml`
+## Key Bindings
 
-## Environment Setup
+These come from ocaml-eglot, and work only with Eglot:
 
-These setups for ocaml assume that you are using the OPAM package
-manager (<http://opam.ocaml.org/>).
+<!-- markdownlint-disable MD013 -->
 
-Because of the apparent complexity of getting Emacs environment
-variables setup to use opam correctly, it is instead easier to use
-opam itself to execute any necessary commands.
+| Key | Command | Description |
+| --- | ------- | ----------- |
+| <kbd>C-c C-a</kbd> | `ocaml-eglot-alternate-file` | Switch between the `.ml` and the `.mli` file |
+| <kbd>C-c C-t</kbd> | `ocaml-eglot-type-enclosing` | Show the type of the expression at point |
+| <kbd>C-c \|</kbd> | `ocaml-eglot-destruct` | Destruct the expression at point (e.g. into a `match`) |
+| <kbd>C-c C-l</kbd> | `ocaml-eglot-find-definition` | Jump to the definition (like <kbd>M-.</kbd>) |
 
-Also, the standard OCaml toplevel usage has been replaced in favor
-of UTOP, the universal toplevel, and we assume that you are using
-the Jane Street Core libraries rather than the regular OCaml
-standard libraries
+<!-- markdownlint-enable MD013 -->
 
-The minimum required setup for using Prelude's OCaml setup would be
-to install OPAM, and then, minimally `opam install core utop'.  A
-good getting started guide is available at
-<https://dev.realworldocaml.org/install.html>
-
-## Configuration
-
-Prelude disables Merlin's own linting in favor of Flycheck. It also
-leverages Merlin's company-mode backend instead of using directly
-Merlin's rudimentary auto-completion system.
+See the [LSP](lsp.md) module for Prelude's own Eglot commands, and the
+documentation of neocaml for its key bindings. Run <kbd>C-h m</kbd> in
+an OCaml buffer for all key bindings.

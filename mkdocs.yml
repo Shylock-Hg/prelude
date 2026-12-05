@@ -1,29 +1,81 @@
 site_name: "Prelude: A sleek, modern, simple and powerful Emacs experience for everyone"
 repo_url: https://github.com/bbatsov/prelude
-copyright: "Copyright (C) 2011-2025 Bozhidar Batsov and Prelude contributors"
+copyright: "Copyright (C) 2011-2026 Bozhidar Batsov and Prelude contributors"
 docs_dir: docs
 nav:
 - Home: index.md
 - Installation: installation.md
+- Getting Started: getting-started.md
 - Usage: usage.md
+- Differences from Stock Emacs: differences.md
 - Configuration: configuration.md
 - Pilish: pilish.md
 - Modules:
     - Overview: modules/index.md
-    - Company: modules/company.md
-    - ERC: modules/erc.md
-    - Programming: modules/programming.md
-    - Lisp: modules/lisp.md
-    - Emacs Lisp: modules/emacs_lisp.md
-    - Common Lisp: modules/common_lisp.md
-    - Scheme: modules/scheme.md
-    - Clojure: modules/clojure.md
-    - Dart: modules/dart.md
-    - Python: modules/python.md
-    - Ruby: modules/ruby.md
-    - Rust: modules/rust.md
-    - F#: modules/fsharp.md
-    - Go: modules/go.md
+    - Writing a Module: modules/writing.md
+    - Foundation Modules:
+        - Programming: modules/programming.md
+        - Lisp Base: modules/lisp.md
+        - LSP: modules/lsp.md
+        - Eglot Booster: modules/eglot-booster.md
+        - Company: modules/company.md
+        - Corfu: modules/corfu.md
+        - Apheleia (Format-on-save): modules/apheleia.md
+    - Programming Languages:
+        - C/C++: modules/c.md
+        - C#: modules/csharp.md
+        - Clojure: modules/clojure.md
+        - Common Lisp: modules/common_lisp.md
+        - CSS: modules/css.md
+        - Dart: modules/dart.md
+        - Elixir: modules/elixir.md
+        - Emacs Lisp: modules/emacs_lisp.md
+        - Erlang: modules/erlang.md
+        - F#: modules/fsharp.md
+        - Go: modules/go.md
+        - Haskell: modules/haskell.md
+        - Java: modules/java.md
+        - JavaScript: modules/js.md
+        - Julia: modules/julia.md
+        - Kotlin: modules/kotlin.md
+        - LaTeX: modules/latex.md
+        - Lua: modules/lua.md
+        - Nix: modules/nix.md
+        - OCaml: modules/ocaml.md
+        - Perl: modules/perl.md
+        - PHP: modules/php.md
+        - Python: modules/python.md
+        - R: modules/r.md
+        - Racket: modules/racket.md
+        - Ruby: modules/ruby.md
+        - Rust: modules/rust.md
+        - Scala: modules/scala.md
+        - Scheme: modules/scheme.md
+        - SCSS: modules/scss.md
+        - Shell: modules/shell.md
+        - SQL: modules/sql.md
+        - Swift: modules/swift.md
+        - Terraform: modules/terraform.md
+        - TypeScript: modules/ts.md
+        - Web/HTML: modules/web.md
+        - XML: modules/xml.md
+        - YAML: modules/yaml.md
+        - Zig: modules/zig.md
+    - Completion Frameworks:
+        - Helm: modules/helm.md
+        - Ido: modules/ido.md
+        - Ivy: modules/ivy.md
+        - Vertico: modules/vertico.md
+    - Other Modules:
+        - AI Assistant: modules/ai.md
+        - ERC (IRC): modules/erc.md
+        - Evil (Vim): modules/evil.md
+        - Forge (PRs/Issues): modules/forge.md
+        - Key Chord: modules/key_chord.md
+        - Literate Programming: modules/literate-programming.md
+        - MisTTY (Terminal): modules/mistty.md
+        - Org Mode: modules/orgmode.md
+- Upgrading: upgrading.md
 - FAQ: faq.md
 - Troubleshooting: troubleshooting.md
 - Contributing: contributing.md
@@ -32,4 +84,5 @@ extra_css:
   - css/extra.css
 markdown_extensions:
   - admonition
-theme: readthedocs
+theme:
+  name: material

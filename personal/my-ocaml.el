@@ -9,6 +9,11 @@
   :ensure t
   )
 
+;; Prelude registers NeoCaml after package.el activates Tuareg's autoloads.
+;; Give the personal mode precedence for .ml files.
+(let ((association '("\\.ml\\'" . tuareg-mode)))
+  (setq auto-mode-alist (cons association (delete association auto-mode-alist))))
+
 (use-package ocaml-eglot
   :ensure t
   :after tuareg

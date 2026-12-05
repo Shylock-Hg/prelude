@@ -43,7 +43,8 @@
         (save-window-excursion
           (provide 'prelude-packages)
           (cl-letf (((symbol-function 'prelude-require-package) #'ignore)
-                    ((symbol-function 'prelude-require-packages) #'ignore))
+                    ((symbol-function 'prelude-require-packages) #'ignore)
+                    ((symbol-function 'prelude-use-package-ensure) #'ignore))
             (require 'my-treemacs)
             (require 'my-eat))
           (require 'transient)

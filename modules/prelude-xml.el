@@ -1,6 +1,6 @@
-;;; prelude-xml.el --- Emacs Prelude: XML editing configuration.
+;;; prelude-xml.el --- Emacs Prelude: XML editing configuration.  -*- lexical-binding: t; -*-
 ;;
-;; Copyright © 2011-2025 Bozhidar Batsov
+;; Copyright © 2011-2026 Bozhidar Batsov
 ;;
 ;; Author: Bozhidar Batsov <bozhidar@batsov.com>
 ;; URL: https://github.com/bbatsov/prelude
@@ -30,9 +30,13 @@
 
 ;;; Code:
 
-(require 'nxml-mode)
+(defvar nxml-child-indent)
+(defvar nxml-attribute-indent)
+(defvar nxml-auto-insert-xml-declaration-flag)
+(defvar nxml-bind-meta-tab-to-complete-flag)
+(defvar nxml-slash-auto-complete-flag)
 
-(push '("<\\?xml" . nxml-mode) magic-mode-alist)
+(add-to-list 'magic-mode-alist '("<\\?xml" . nxml-mode))
 
 ;; pom files should be treated as xml files
 (add-to-list 'auto-mode-alist '("\\.pom\\'" . nxml-mode))
@@ -43,6 +47,16 @@
 (setq nxml-bind-meta-tab-to-complete-flag t)
 (setq nxml-slash-auto-complete-flag t)
 
-(provide 'prelude-xml)
+(defun prelude-xml-setup ()
+  "Set up an XML buffer."
+  (subword-mode +1)
+  (run-hooks 'prelude-xml-mode-hook))
 
+(make-obsolete-variable 'prelude-xml-mode-hook
+                        "use `nxml-mode-hook' instead."
+                        "2.2.0")
+
+(add-hook 'nxml-mode-hook #'prelude-xml-setup -50)
+
+(provide 'prelude-xml)
 ;;; prelude-xml.el ends here

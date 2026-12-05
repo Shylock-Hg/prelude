@@ -14,15 +14,16 @@ kitchen.
 
 ## Mailing List
 
-The [official mailing list](https://groups.google.com/forum/#!forum/emacs-prelude) is
-hosted at Google Groups. It's a low-traffic list, so don't be too hesitant to subscribe.
+The [official mailing list][mailing-list] is hosted at
+Google Groups. It's a low-traffic list, so don't be too
+hesitant to subscribe.
 
-## Freenode
+[mailing-list]: https://groups.google.com/forum/#!forum/emacs-prelude
 
-If you're into IRC you can visit the `#prelude` channel on Freenode.
-It's not actively
-monitored by the Prelude maintainers themselves, but still you can get support
-from other Prelude users there.
+## GitHub Discussions
+
+Questions and ideas that aren't bug reports are welcome in
+[GitHub Discussions](https://github.com/bbatsov/prelude/discussions).
 
 ## Stackoverflow
 

@@ -1,14 +1,17 @@
-;;; prelude-ts.el --- Emacs Prelude: Typescript programming support.
+;;; prelude-ts.el --- Emacs Prelude: TypeScript programming support.  -*- lexical-binding: t; -*-
 ;;
-;; Copyright © 2023-2025 LEE Dongjun
+;; Copyright © 2023-2026 LEE Dongjun
 ;;
 ;; Author: LEE Dongjun <redongjun@gmail.com>
+;; URL: https://github.com/bbatsov/prelude
 
 ;; This file is not part of GNU Emacs.
 
 ;;; Commentary:
 
-;; Some basic configuration for Typescript development.
+;; Configuration for TypeScript development.  Uses
+;; typescript-ts-mode (tree-sitter) when available and LSP for
+;; code intelligence.
 
 ;;; License:
 
@@ -30,35 +33,26 @@
 ;;; Code:
 
 (require 'prelude-programming)
-(prelude-require-packages '(tide typescript-mode))
 
-(add-to-list 'auto-mode-alist '("\\.ts\\'" . typescript-mode))
+;; Use typescript-ts-mode when the tree-sitter grammar is available
+;; (typescript-mode is only used if it's installed, e.g. from older Preludes)
+(prelude-treesit-auto-mode "\\.ts\\'" 'typescript 'typescript-ts-mode 'typescript-mode)
+(prelude-treesit-auto-mode "\\.tsx\\'" 'tsx 'tsx-ts-mode 'typescript-mode)
 
-(defcustom prelude-ts-format-action #'tide-format-before-save
-  "The format function to invoke on save.
+(defun prelude-typescript-setup ()
+  "Set up a TypeScript buffer."
+  (subword-mode +1)
+  (prelude-lsp-enable)
+  (run-hooks 'prelude-ts-mode-hook))
 
-Triggered only when `prelude-format-on-save' is enabled."
-  :package-version '(prelude . "1.2"))
+(make-obsolete-variable 'prelude-ts-mode-hook
+                        "use `typescript-ts-mode-hook', `tsx-ts-mode-hook' and `typescript-mode-hook' instead."
+                        "2.2.0")
 
-(with-eval-after-load 'typescript-mode
-  (defun prelude-ts-mode-defaults ()
-    (interactive)
-    (tide-setup)
-    (flycheck-mode +1)
-    (setq flycheck-check-syntax-automatically '(save mode-enabled))
-    (eldoc-mode +1)
-    (tide-hl-identifier-mode +1))
-
-  ;; formats the buffer before saving
-  (add-hook 'before-save-hook
-            (lambda ()
-              (when (and prelude-format-on-save prelude-ts-format-action)
-                (funcall prelude-ts-format-action))))
-
-  (setq prelude-ts-mode-hook 'prelude-ts-mode-defaults)
-
-  (add-hook 'typescript-mode-hook (lambda () (run-hooks 'prelude-ts-mode-hook))))
+(add-hook 'typescript-ts-mode-hook #'prelude-typescript-setup -50)
+(add-hook 'tsx-ts-mode-hook #'prelude-typescript-setup -50)
+;; the fallback, for those who have it installed
+(add-hook 'typescript-mode-hook #'prelude-typescript-setup -50)
 
 (provide 'prelude-ts)
-
 ;;; prelude-ts.el ends here

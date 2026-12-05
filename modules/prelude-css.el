@@ -1,6 +1,6 @@
-;;; prelude-css.el --- Emacs Prelude: css support
+;;; prelude-css.el --- Emacs Prelude: css support  -*- lexical-binding: t; -*-
 ;;
-;; Copyright © 2011-2025 Bozhidar Batsov
+;; Copyright © 2011-2026 Bozhidar Batsov
 ;;
 ;; Author: Bozhidar Batsov <bozhidar@batsov.com>
 ;; URL: https://github.com/bbatsov/prelude
@@ -30,19 +30,30 @@
 
 ;;; Code:
 
-(with-eval-after-load 'css-mode
-  (prelude-require-packages '(rainbow-mode))
+(require 'prelude-programming)
 
-  (setq css-indent-offset 2)
+;; Use css-ts-mode when the tree-sitter grammar is available
+(prelude-treesit-remap 'css 'css-mode 'css-ts-mode)
 
-  (defun prelude-css-mode-defaults ()
-    (rainbow-mode +1)
-    (run-hooks 'prelude-prog-mode-hook))
+(setq css-indent-offset 2)
 
-  (setq prelude-css-mode-hook 'prelude-css-mode-defaults)
+;; Colorize color names and hex values in CSS buffers
+(use-package rainbow-mode
+  :ensure t
+  :defer t)
 
-  (add-hook 'css-mode-hook (lambda ()
-                             (run-hooks 'prelude-css-mode-hook))))
+(defun prelude-css-setup ()
+  "Set up a CSS buffer."
+  (rainbow-mode +1)
+  (prelude-lsp-enable 'quiet)
+  (run-hooks 'prelude-css-mode-hook))
+
+(make-obsolete-variable 'prelude-css-mode-hook
+                        "use `css-mode-hook' and `css-ts-mode-hook' instead."
+                        "2.2.0")
+
+(add-hook 'css-mode-hook #'prelude-css-setup -50)
+(add-hook 'css-ts-mode-hook #'prelude-css-setup -50)
 
 (provide 'prelude-css)
 ;;; prelude-css.el ends here

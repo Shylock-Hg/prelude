@@ -1,6 +1,6 @@
-;;; prelude-scala.el --- Emacs Prelude: scala-mode configuration.
+;;; prelude-scala.el --- Emacs Prelude: scala-mode configuration.  -*- lexical-binding: t; -*-
 ;;
-;; Copyright © 2011-2025 Bozhidar Batsov
+;; Copyright © 2011-2026 Bozhidar Batsov
 ;;
 ;; Author: Bozhidar Batsov <bozhidar@batsov.com>
 ;; URL: https://github.com/bbatsov/prelude
@@ -9,7 +9,9 @@
 
 ;;; Commentary:
 
-;; Some basic support for the Scala programming language
+;; Some basic support for the Scala programming language.
+;; Install Metals for LSP support:
+;;   https://scalameta.org/metals/docs/editors/emacs
 
 ;;; License:
 
@@ -31,16 +33,22 @@
 ;;; Code:
 
 (require 'prelude-programming)
-(prelude-require-packages '(scala-mode lsp-mode))
 
-(defun prelude-scala-mode-defaults ()
+(defun prelude-scala-setup ()
+  "Set up a Scala buffer."
   (subword-mode +1)
-  (lsp))
+  (prelude-lsp-enable)
+  (run-hooks 'prelude-scala-mode-hook))
 
-(setq prelude-scala-mode-hook 'prelude-scala-mode-defaults)
+(make-obsolete-variable 'prelude-scala-mode-hook
+                        "use `scala-mode-hook' instead."
+                        "2.2.0")
 
-(add-hook 'scala-mode-hook (lambda ()
-                             (run-hooks 'prelude-scala-mode-hook)))
+(use-package scala-mode
+  :ensure t
+  :defer t)
+
+(add-hook 'scala-mode-hook #'prelude-scala-setup -50)
+
 (provide 'prelude-scala)
-
 ;;; prelude-scala.el ends here

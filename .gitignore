@@ -4,8 +4,8 @@ auto-save-list
 recentf
 savehist
 saveplace
-#eshell
-#elpa
+eshell
+elpa
 el-get
 semanticdb
 url
@@ -16,6 +16,7 @@ places
 .smex-items
 savefile/
 projectile-bookmarks.eld
+projectile-frecency.eld
 session*
 .cask
 tramp
@@ -29,16 +30,21 @@ prelude-cheatsheet.log
 transient/
 var/
 .cache/
+org-persist/
 .lsp-session*
 gotools/
 eln-cache/
 straight/
 
 *.so
-/elpa/
 *.sqlite
 *.o
 /anaconda-mode
 projects
 vendor/*
+!vendor/.gitkeep
+!vendor/README.md
 *.eld
+
+# tree-sitter grammars installed by treesit
+tree-sitter/

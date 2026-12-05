@@ -1,6 +1,7 @@
-;;; prelude-fsharp.el --- Emacs Prelude: F# programming support.
+;;; prelude-fsharp.el --- Emacs Prelude: F# programming support.  -*- lexical-binding: t; -*-
 ;;
 ;; Author: Andre Boechat <andre.boechat@tutanota.com>
+;; URL: https://github.com/bbatsov/prelude
 
 ;; This file is not part of GNU Emacs.
 
@@ -27,22 +28,38 @@
 
 ;;; Code:
 
+(defvar inferior-fsharp-program)
+
 (require 'prelude-programming)
-(prelude-require-packages '(fsharp-mode eglot-fsharp))
 
-(with-eval-after-load 'fsharp-mode
-  (defun prelude-fsharp-mode-defaults ()
-    ;; A reasonable default path to the F# compiler and interpreter on
-    ;; Unix-like systems.
-    ;; https://github.com/fsharp/emacs-fsharp-mode#compiler-and-repl-paths
-    (setq inferior-fsharp-program "dotnet fsi --readline-")
-    (require 'eglot-sharp))
+;; Use the .NET CLI to run the F# interactive REPL
+(setq inferior-fsharp-program "dotnet fsi --readline-")
 
-  (setq prelude-fsharp-mode-hook 'prelude-fsharp-mode-defaults)
+(defun prelude-fsharp-setup ()
+  "Set up an F# buffer."
+  (subword-mode +1)
+  ;; a failed install shouldn't break the whole mode hook
+  (when (eq prelude-lsp-client 'eglot)
+    (require 'eglot-fsharp nil t))
+  (prelude-lsp-enable)
+  (run-hooks 'prelude-fsharp-mode-hook))
 
-  (add-hook 'fsharp-mode-hook (lambda ()
-                                (run-hooks 'prelude-sharp-mode-hook))))
+(make-obsolete-variable 'prelude-fsharp-mode-hook
+                        "use `fsharp-mode-hook' instead."
+                        "2.2.0")
+
+(use-package fsharp-mode
+  :ensure t
+  :defer t)
+
+;; Auto-configures Eglot to use FsAutoComplete as the F# language
+;; server.  Only needed when Eglot is the LSP client.
+(when (eq prelude-lsp-client 'eglot)
+  (use-package eglot-fsharp
+    :ensure t
+    :defer t))
+
+(add-hook 'fsharp-mode-hook #'prelude-fsharp-setup -50)
 
 (provide 'prelude-fsharp)
-
 ;;; prelude-fsharp.el ends here
