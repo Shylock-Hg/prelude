@@ -25,7 +25,7 @@ jobs:
           mupdf_package_version=$(dpkg-query -W -f='${Version}' libmupdf-dev)
           dpkg --compare-versions "$mupdf_package_version" ge 1.26
           # Debian's mupdf.pc reports 1.24.10 even when the package is newer.
-          # Keep the upstream version accurate for emacs-reader's Makefile.
+          # Keep the upstream version accurate for EMuReader's Makefile.
           mupdf_upstream_version=${mupdf_package_version%%+*}
           mupdf_pc=$(pkg-config --variable=pcfiledir mupdf)/mupdf.pc
           sed -i "s/^Version:.*/Version: $mupdf_upstream_version/" "$mupdf_pc"
@@ -54,7 +54,7 @@ jobs:
             --eval '(setq prelude-personal-dir (getenv "PRELUDE_CI_PERSONAL_DIR"))' \
             --load init.el --load test/prelude-test.el -f ert-run-tests-batch-and-exit
           sh test/prelude-installer-test.sh
-      - name: exercise emacs-reader in a graphical Emacs
+      - name: exercise the GNU ELPA EMuReader in a graphical Emacs
         run: |
           timeout --signal=TERM --kill-after=30s 10m \
             xvfb-run -a -s "-screen 0 1280x1024x24" \

@@ -1,37 +1,33 @@
-;;; -*- lexical-binding: t -*-
+;;; my-reader.el --- Personal document reader configuration -*- lexical-binding: t; -*-
 
-(require 'my-vendor)
-(require 'use-package)
+;;; Commentary:
+;; Install EMuReader from GNU ELPA and build its MuPDF module when needed.
 
-;; Update deliberately after running the graphical reader smoke test.
-(defconst my-reader-revision "3dddbef84e275d5e800641829d128c348b712a8d"
-  "Pinned emacs-reader commit used by interactive startup and GUI CI.")
+;;; Code:
 
-;; The reader is a GUI document reader whose native module is built against
-;; MuPDF.  Skip it entirely in noninteractive (batch/CI) sessions.
+(require 'prelude-packages)
+
+;; Keep the native build out of batch startup.
 (unless noninteractive
-  (defvar my-reader-fresh-installed (my-vendor-install-git "codeberg.org" "divyaranjan" "emacs-reader" my-reader-revision))
-
-  (defvar my-reader-dir (my-vendor-dest "divyaranjan" "emacs-reader"))
-
-  (when (eq my-reader-fresh-installed t)
-    (message "Compiling emacs-reader...")
-    (let ((ec (call-process "make" nil nil nil "-j8" "-C" my-reader-dir "all")) )
-      (when (not  (zerop ec))
-        (error "Compile emacs reader failed.")
-        )
-      )
-    )
-
-  (add-to-list 'load-path my-reader-dir)
-
-  (require 'reader)
-  (require 'reader-autoloads)
-
-  (with-eval-after-load 'reader
-    (add-hook 'reader-mode-hook (lambda ()
-              (reader-fit-to-width)
-              ) 10)
-    ))
+  ;; Register the archive at load time, including when byte-compiled.
+  (use-package-pin-package 'emureader "gnu")
+  (use-package emureader
+    :ensure t
+    :demand t
+    :defines emureader-directory
+    :functions (emureader--module-built-p emureader-ensure-module)
+    :custom
+    (emureader-default-fit #'emureader-fit-to-width)
+    :config
+    (unless (emureader--module-built-p)
+      (with-current-buffer (get-buffer-create "*EMuReader build*")
+        (let* ((default-directory emureader-directory)
+               (make (or (executable-find "gmake") "make")))
+          (erase-buffer)
+          (message "Building the EMuReader module...")
+          (unless (eq 0 (call-process make nil t nil "module"))
+            (error "EMuReader module build failed. See %s" (buffer-name))))))
+    (emureader-ensure-module)))
 
 (provide 'my-reader)
+;;; my-reader.el ends here

@@ -198,14 +198,26 @@ emacs --batch -Q -L /path/to/gt.el -L /path/to/pdd.el -L personal \
   -l test/my-translate-test.el -f ert-run-tests-batch-and-exit
 ```
 
-## Reader pin
+## Graphical document reader
 
-`my-reader-revision` in `personal/my-reader.el` pins the exact upstream commit.
-The GUI smoke asserts that same commit. To upgrade, change the pin and run
-`.github/scripts/reader-gui-smoke.el` with graphical Emacs and MuPDF installed.
-Existing reader checkouts at another revision produce an actionable error;
-move `vendor/divyaranjan/emacs-reader` aside and restart to clone and build the
-pin. Existing checkouts are preserved rather than reset over local changes.
+Prelude installs `emureader` from GNU ELPA during interactive startup and builds
+its native module when missing. The build requires a C compiler, GNU Make and
+MuPDF development files (version 1.26 or later). On Linux the Makefile normally
+finds MuPDF through `pkg-config`.
+
+The previous checkout at `vendor/divyaranjan/emacs-reader` is unused and can
+be removed after checking for local changes.
+
+The graphical smoke test installs the package into a fresh package directory
+with a mock legacy checkout on the load path and an existing build log buffer
+pointing at a different directory. It verifies that Emacs builds and loads the
+module from the ELPA package directory and opens a PDF fitted to the window
+width. From the repository root, run:
+
+```sh
+xvfb-run -a -s '-screen 0 1280x1024x24' \
+  emacs -Q --load .github/scripts/reader-gui-smoke.el
+```
 
 ## Language configuration
 

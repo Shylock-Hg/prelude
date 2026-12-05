@@ -6,6 +6,8 @@
 
 ### New features
 
+- [#83](https://forgejo.shylockhg.me/shylock/prelude/issues/83): Install the document reader as `emureader` from GNU ELPA and build its MuPDF module on interactive startup when needed.
+
 - [#66](https://forgejo.shylockhg.me/shylock/prelude/issues/66): Add lazy Pilish support and the `M-x pi` alias in the personal configuration, install the Pi CLI automatically when missing, and document [CLI setup](docs/pilish.md).
 
 - [#48](https://forgejo.shylockhg.me/shylock/prelude/issues/48): Add gt.el support with `my/translate-en2zh-selected` and `my/translate-zh2en-selected` for region and Evil visual selections.
