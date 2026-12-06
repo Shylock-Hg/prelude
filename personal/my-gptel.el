@@ -120,7 +120,7 @@
 
 
 (setq
-  gptel-model 'nvidia/nemotron-3-ultra-550b-a55b:free
+  gptel-model 'nvidia/nemotron-3.5-super-vl:free
   gptel-backend my-openrouter-backend
   )
 
