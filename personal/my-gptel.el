@@ -101,6 +101,7 @@
   :key 'gptel-api-key-from-auth-source
   :models '(openai/gpt-3.5-turbo
             nvidia/nemotron-3-ultra-550b-a55b:free
+            nvidia/nemotron-3.5-super-vl:free
             mistralai/mixtral-8x7b-instruct
             meta-llama/codellama-34b-instruct
             meta-llama/llama-3.2-3b-instruct
