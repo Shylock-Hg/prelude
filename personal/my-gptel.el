@@ -23,6 +23,7 @@
   )
 
 (require 'gptel)
+(require 'my-gptel-models)
 
 ;; from auth source by default
 ;;(setq gptel-api-key #'gptel-api-key-from-auth-source)
@@ -42,7 +43,10 @@
     :stream t                                 ; Enable streaming responses
     :key #'gptel-api-key-from-auth-source     ; Secure key retrieval (from .authinfo)
     ;; :key (getenv "ZHIPU_API_KEY")
-    :models '("glm-4-flash"))
+    :models '(glm-4.7-flash
+              glm-4-flash-250414
+              glm-5.3-flash
+              glm-5.3))
 
 (gptel-make-openai "Minimax"
     :host "api.minimax.chat"                  ; host
@@ -50,36 +54,28 @@
     :stream t                                 ; Enable streaming responses
     :key #'gptel-api-key-from-auth-source     ; Secure key retrieval (from .authinfo)
     ;; :key (getenv "ZHIPU_API_KEY")
-    :models '("abab6.5s-chat"      ; MiniMax 模型
-                  "abab6.5-chat"
-                  "abab6-chat")
+    :models '(MiniMax-M4 MiniMax-M3.1-Flash MiniMax-M3)
     )
 
 (gptel-make-openai "Kimi"
-    :host "api.kimi.com"                  ; host
-    :endpoint "/coding/v1"
-    :stream t                                 ; Enable streaming responses
-    :key #'gptel-api-key-from-auth-source     ; Secure key retrieval (from .authinfo)
-    ;; :key (getenv "ZHIPU_API_KEY")
-    :models '("kimi-for-coding")
-    :header '(
-        ("User-Agent" . "KimiCLI/1.12.0")
-        ("X-Msh-Platform" . "kimi_cli")
-        ("X-Msh-Version" . "1.12.0"))
-    )
+  :host "api.kimi.com"
+  :endpoint "/coding/v1/chat/completions"
+  :stream t
+  :key #'gptel-api-key-from-auth-source
+  :models '(kimi-for-coding k3.1-pro k3 k3-256k))
 
 (gptel-make-openai "Moonshot"
   :host "api.moonshot.cn" ;; or "api.moonshot.ai" for the global site
   :key #'gptel-api-key-from-auth-source     ; Secure key retrieval (from .authinfo)
   :stream t ;; optionally enable streaming
-  :models '(kimi-latest kimi-k3 kimi-k2.7-code))
+  :models '(kimi-k3.1-pro kimi-k3))
 
 (setq my-aliyuncs-backend (gptel-make-openai "Aliyuncs"
     :host "dashscope.aliyuncs.com"                  ; host
     :endpoint "/compatible-mode/v1/chat/completions"
     :stream t                                 ; Enable streaming responses
     :key #'gptel-api-key-from-auth-source     ; Secure key retrieval (from .authinfo)
-    :models '("qwen3.8-max" "qwen3.5-plus" "qwen3-coder-plus" "kimi-k2.5" "kimi/kimi-k3" "deepseek-v4-pro" "glm-5.2")
+    :models my-gptel-aliyuncs-models
     ))
 
 
@@ -99,30 +95,25 @@
   :endpoint "/api/v1/chat/completions"
   :stream t
   :key 'gptel-api-key-from-auth-source
-  :models '(openai/gpt-3.5-turbo
-            nvidia/nemotron-3-ultra-550b-a55b:free
-            nvidia/nemotron-3.5-super-vl:free
-            mistralai/mixtral-8x7b-instruct
-            meta-llama/codellama-34b-instruct
-            meta-llama/llama-3.2-3b-instruct
-            codellama/codellama-70b-instruct
-            google/palm-2-codechat-bison-32k
-            google/gemini-pro))
+  :models my-gptel-openrouter-models)
 )
 
 
-;; OpenRouter offers an OpenAI compatible API
-(gptel-make-openai "Nvidia"               ;Any name you want
+(gptel-make-openai "Nvidia"
   :host "integrate.api.nvidia.com"
   :endpoint "/v1/chat/completions"
   :stream t
   :key 'gptel-api-key-from-auth-source
-  :models '(deepseek-ai/deepseek-v4-flash-0731))
+  :models my-gptel-nvidia-models)
 
 
 (setq
-  gptel-model 'nvidia/nemotron-3.5-super-vl:free
+  gptel-model my-gptel-openrouter-default-model
   gptel-backend my-openrouter-backend
   )
+
+(unless noninteractive
+  (my-gptel--load-catalog-caches)
+  (run-with-idle-timer 1 nil #'my-gptel-refresh-models))
 
 (provide 'my-gptel)
