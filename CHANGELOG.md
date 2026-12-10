@@ -6,6 +6,8 @@
 
 ### New features
 
+- Vendor [forge-jo](https://forgejo.shylockhg.me/shylock/forge-jo) in the personal Git configuration instead of installing the upstream `forge` package, so the Forgejo backend is available while keeping the existing `forge` feature and configuration.
+
 - [#83](https://forgejo.shylockhg.me/shylock/prelude/issues/83): Install the document reader as `emureader` from GNU ELPA and build its MuPDF module on interactive startup when needed.
 
 - [#66](https://forgejo.shylockhg.me/shylock/prelude/issues/66): Add lazy Pilish support and the `M-x pi` alias in the personal configuration, install the Pi CLI automatically when missing, and document [CLI setup](docs/pilish.md).

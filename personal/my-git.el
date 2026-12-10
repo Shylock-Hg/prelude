@@ -1,13 +1,29 @@
 ;;; -*- lexical-binding: t -*-
 
 (require 'prelude-packages)
-(prelude-require-packages '(magit forge))
+(require 'my-vendor)
+
+;; The released `forge' package does not support Forgejo, so vendor the
+;; maintained fork instead of installing upstream Forge from ELPA.  The fork
+;; still provides the `forge' feature, which keeps the configuration below and
+;; the rest of the Magit integration unchanged.
+(defvar my-forge-dir
+  (expand-file-name "lisp" (my-vendor-dest "shylock" "forge-jo")))
+
+(my-vendor-install-git "forgejo.shylockhg.me" "shylock" "forge-jo")
+
+(add-to-list 'load-path my-forge-dir)
+
+;; Installing the vendored source does not give package.el a chance to
+;; resolve Forge's dependencies, so install them explicitly.
+(prelude-require-packages
+ '(magit ghub closql emacsql cond-let llama markdown-mode yaml))
 
 (use-package magit :ensure t)
 (with-eval-after-load 'magit
   (setq magit-diff-refine-hunk 'all)
   )
-(use-package forge :ensure t :after magit
+(use-package forge :after magit :demand t
   :custom
   (forge-add-default-bindings t)
   :config

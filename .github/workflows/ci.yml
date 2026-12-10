@@ -20,7 +20,7 @@ jobs:
           done
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            ca-certificates git nodejs zsh emacs-gtk xvfb xauth build-essential \
+            ca-certificates curl git nodejs zsh emacs-gtk xvfb xauth build-essential \
             pkg-config libmupdf-dev
           mupdf_package_version=$(dpkg-query -W -f='${Version}' libmupdf-dev)
           dpkg --compare-versions "$mupdf_package_version" ge 1.26
@@ -33,6 +33,23 @@ jobs:
           emacs --batch -Q --eval '(unless (and module-file-suffix (fboundp '\''module-load)) (error "Emacs was built without dynamic module support"))'
       - name: checkout
         uses: actions/checkout@v4
+      - name: trust the internal Shylock Hg TLS CA
+        run: |
+          # forgejo.shylockhg.me and forge-bot.shylockhg.me serve
+          # certificates signed by the internal "Shylock Hg" CA, which the
+          # base Debian image does not trust; the personal configuration
+          # clones vendored packages from these hosts while loading.  The
+          # CA distribution endpoint is itself behind that CA, so the
+          # one-time download cannot verify the chain yet.  Pin the
+          # downloaded certificate to the expected subject before
+          # installing it, then prove the trust store works by verifying a
+          # real clone from forgejo.shylockhg.me.
+          curl -kfsSL https://forge-bot.shylockhg.me/notifications/ca.crt \
+            -o /usr/local/share/ca-certificates/shylockhg-ca.crt
+          openssl x509 -in /usr/local/share/ca-certificates/shylockhg-ca.crt \
+            -noout -subject | grep -Eq 'CN ?= ?Shylock Hg'
+          update-ca-certificates
+          git ls-remote https://forgejo.shylockhg.me/shylock/forge-jo.git HEAD
       - name: put prelude in the right place
         run: |
           ln -sfn "$(pwd)" "$HOME/.emacs.d"
