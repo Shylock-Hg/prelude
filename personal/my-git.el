@@ -12,7 +12,11 @@
 
 (my-vendor-install-git "forgejo.shylockhg.me" "shylock" "forge-jo")
 
-(add-to-list 'load-path my-forge-dir)
+;; `prelude-add-subfolders-to-load-path' already added this directory during
+;; startup, so `add-to-list' would be a no-op and the ELPA version of Forge
+;; (whose Forgejo backend is a stub) would win.  Move it to the front so
+;; `require' loads the vendored fork instead.
+(setq load-path (cons my-forge-dir (delete my-forge-dir load-path)))
 
 ;; Installing the vendored source does not give package.el a chance to
 ;; resolve Forge's dependencies, so install them explicitly.
