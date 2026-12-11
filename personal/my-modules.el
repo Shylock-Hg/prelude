@@ -8,6 +8,7 @@
 (require 'my-company)
 
 ;; misc
+(require 'my-org)
 (require 'my-scratch)
 
 ;; layout related
