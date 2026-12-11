@@ -49,6 +49,9 @@
   (define-key flyspell-mode-map (kbd my-extended-command-key) nil)
   )
 
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd my-extended-command-key) 'execute-extended-command))
+
 (with-eval-after-load 'company
   (setq company-tooltip-flip-when-above nil)
   )
