@@ -69,6 +69,38 @@
 (add-hook 'c-mode-common-hook (lambda ()
                                 (run-hooks 'my-c-mode-common-hook)) 100)
 
+;; `c-ts-mode' is not derived from cc-mode, so the settings above don't
+;; reach it.  Mirror them: GNU style, two spaces, and braces of
+;; substatements aligned with their introducing keyword.
+(defvar my-c-ts-mode-indent-rules
+  `(((and (node-is "compound_statement")
+          (parent-is ,(rx (or "if_statement" "else_clause" "for_statement"
+                              "while_statement" "do_statement" "switch_statement"
+                              "for_range_loop" "catch_clause" "try_statement"))))
+     parent-bol 0)
+    ;; Class, struct, union and namespace bodies.
+    ((node-is "field_declaration_list") parent-bol 0)
+    ((node-is "declaration_list") parent-bol 0)
+    ;; `catch' belongs at the indentation of its `try'.
+    ((node-is "catch_clause") parent-bol 0))
+  "Extra `treesit-simple-indent-rules' for `c-ts-mode' and `c++-ts-mode'.")
+
+(defun my-c-ts-mode-defaults ()
+  "Align `c-ts-mode' indentation with `my-c-mode-common-defaults'."
+  (c-ts-mode-set-style 'gnu)
+  (if (boundp 'c-ts-indent-offset)
+      ;; Emacs 31 renamed the variable.
+      (setq-local c-ts-indent-offset 2)
+    (setq-local c-ts-mode-indent-offset 2))
+  (setq-local treesit-simple-indent-rules
+              (mapcar (lambda (entry)
+                        (cons (car entry)
+                              (append my-c-ts-mode-indent-rules (cdr entry))))
+                      treesit-simple-indent-rules)))
+
+(add-hook 'c-ts-mode-hook #'my-c-ts-mode-defaults)
+(add-hook 'c++-ts-mode-hook #'my-c-ts-mode-defaults)
+
 (with-eval-after-load 'my-vendor
   (write-region emacs-version nil (expand-file-name  ".emacsversion" my-init-dir))
   )
