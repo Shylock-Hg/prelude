@@ -1,10 +1,10 @@
 ;;; -*- lexical-binding: t -*-
 
-(set-face-attribute 'default nil :font "JetBrains Mono-20")
+(set-face-attribute 'default nil :font "JetBrains Mono-28")
 
 (with-eval-after-load 'transient
   (add-hook 'transient-setup-buffer-hook (lambda ()
-                                           (buffer-face-set '(:family "JetBrains Mono" :height 100))
+                                           (buffer-face-set '(:family "JetBrains Mono" :height 200))
                                            )
     )
 )
