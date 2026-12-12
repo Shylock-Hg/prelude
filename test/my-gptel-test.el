@@ -30,8 +30,9 @@ ON-LOAD-PATH is non-nil if Emacs was started with the fixture on `load-path'."
     (should (file-exists-p autoloads))
     (should (featurep 'gptel-gemini))))
 
-(defun my-gptel-test--with-config (on-load-path &optional test)
-  "Load the config with or without ON-LOAD-PATH, then run TEST if given."
+(defun my-gptel-test--with-config (on-load-path &optional test oauth)
+  "Load the config with or without ON-LOAD-PATH, then run TEST if given.
+When OAUTH is non-nil, include the ChatGPT backend constructor."
   (let* ((directory (make-temp-file "my-gptel-test-" t))
          (personal-directory (expand-file-name "personal" directory))
          (package-directory (expand-file-name "gptel-1.0" directory))
@@ -66,6 +67,12 @@ ON-LOAD-PATH is non-nil if Emacs was started with the fixture on `load-path'."
                     ";;;###autoload\n"
                     "(defun gptel-make-gemini (&rest args) args)\n"
                     "(provide 'gptel-gemini)\n"))
+          (when oauth
+            (with-temp-file (expand-file-name "gptel-openai-oauth.el" package-directory)
+              (insert ";;;###autoload\n"
+                      "(defun gptel-make-openai-oauth (name)\n"
+                      "  (gptel-make-openai name :host \"chatgpt.com\"))\n"
+                      "(provide 'gptel-openai-oauth)\n")))
           (with-temp-buffer
             (let ((status
                    (apply #'call-process
@@ -83,6 +90,14 @@ ON-LOAD-PATH is non-nil if Emacs was started with the fixture on `load-path'."
 
 (ert-deftest my-gptel-recovers-missing-autoloads-off-load-path ()
   (my-gptel-test--with-config nil))
+
+(defun my-gptel-test--chatgpt ()
+  (should (equal (gptel-backend-host (gptel-get-backend "ChatGPT")) "chatgpt.com"))
+  (should (eq gptel-backend (gptel-get-backend "OpenRouter")))
+  (should (eq gptel-model my-gptel-openrouter-default-model)))
+
+(ert-deftest my-gptel-registers-chatgpt-without-changing-defaults ()
+  (my-gptel-test--with-config t 'my-gptel-test--chatgpt t))
 
 (defun my-gptel-test--deliver-catalog (callback body code)
   "Deliver BODY and HTTP CODE to a queued CALLBACK."

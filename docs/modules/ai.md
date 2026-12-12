@@ -25,8 +25,21 @@ prompt, or the region when it's active (that's gptel's own default).
 
 ## Configuring a backend
 
-You need to configure a backend and an API key in your personal
-config (e.g. `~/.emacs.d/personal/ai.el`).  Some examples:
+Configure your backend and its authentication in your personal
+config (e.g. `~/.emacs.d/personal/ai.el`).
+
+### ChatGPT subscription
+
+The bundled `personal/my-gptel.el` registers **ChatGPT** alongside
+the default OpenRouter backend. If you use only `prelude-ai`, add
+`(gptel-make-openai-oauth "ChatGPT")` to your personal config.
+If that function is missing, upgrade gptel and restart Emacs.
+
+1. Run `M-x gptel-openai-oauth-login` and sign in with your ChatGPT
+   account in the browser. For Emacs over SSH, set
+   `gptel-openai-oauth-login-method` to `device` before signing in.
+2. Run `M-x gptel-menu` and select **ChatGPT** and a model available
+   with your subscription. The separate **OpenAI** backend uses an API key.
 
 ### Anthropic (Claude)
 

@@ -37,6 +37,10 @@
                   :key 'gptel-api-key-from-auth-source
                   :stream t)
 
+;; Older gptel releases lack the subscription backend.
+(when (fboundp 'gptel-make-openai-oauth)
+  (gptel-make-openai-oauth "ChatGPT"))
+
 (gptel-make-openai "Zhipu GLM"
     :host "open.bigmodel.cn"                  ; Zhipu API host
     :endpoint "/api/paas/v4/chat/completions" ; Chat endpoint
