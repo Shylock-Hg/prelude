@@ -36,6 +36,7 @@ When OAUTH is non-nil, include the ChatGPT backend constructor."
   (let* ((directory (make-temp-file "my-gptel-test-" t))
          (personal-directory (expand-file-name "personal" directory))
          (package-directory (expand-file-name "gptel-1.0" directory))
+         (process-environment (copy-sequence process-environment))
          (load-path-args (when on-load-path (list "-L" package-directory)))
          (load-config (prin1-to-string
                        `(progn
@@ -43,6 +44,14 @@ When OAUTH is non-nil, include the ChatGPT backend constructor."
                           ,(when test `(,test))))))
     (unwind-protect
         (progn
+          (setenv "CODEX_HOME" directory)
+          (when (eq oauth 'cached)
+            (with-temp-file (expand-file-name "models_cache.json" directory)
+              (insert "{\"models\":["
+                      "{\"slug\":\"hidden\",\"visibility\":\"hide\"},"
+                      "{\"slug\":\"gpt-6.3-astra\",\"visibility\":\"list\"},"
+                      "{\"slug\":\"second\",\"visibility\":\"list\"},"
+                      "{\"slug\":\"second\",\"visibility\":\"list\"}]}")))
           ;; Bytecode in the checkout may inline accessors for real gptel structs.
           (make-directory personal-directory)
           (dolist (file '("my-gptel.el" "my-gptel-models.el"))
@@ -102,6 +111,23 @@ When OAUTH is non-nil, include the ChatGPT backend constructor."
 
 (ert-deftest my-gptel-defaults-to-chatgpt ()
   (my-gptel-test--with-config t 'my-gptel-test--chatgpt t))
+
+(defun my-gptel-test--codex-cache ()
+  "Check startup, refresh and recovery from unusable caches."
+  (should (eq gptel-model 'gpt-6.3-astra))
+  (should (equal (gptel-backend-models gptel-backend)
+                 '(gpt-6.3-astra second)))
+  (cl-letf (((symbol-function 'my-gptel--catalog-urls) #'ignore))
+    (dolist (data '("{\"models\":[{\"slug\":\"new\",\"visibility\":\"list\"}]}"
+                    "{\"models\":[]}" "invalid"))
+      (with-temp-file (expand-file-name "models_cache.json" (getenv "CODEX_HOME"))
+        (insert data))
+      (my-gptel-refresh-models)
+      (should (equal (gptel-backend-models gptel-backend) '(new)))
+      (should (eq gptel-model 'gpt-6.3-astra)))))
+
+(ert-deftest my-gptel-syncs-chatgpt-from-codex ()
+  (my-gptel-test--with-config t 'my-gptel-test--codex-cache 'cached))
 
 (ert-deftest my-gptel-falls-back-to-openrouter-without-oauth ()
   (my-gptel-test--with-config t 'my-gptel-test--openrouter-fallback))

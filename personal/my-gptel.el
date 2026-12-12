@@ -110,6 +110,7 @@
 ;; Older gptel releases lack the subscription backend.
 (let ((chatgpt (when (fboundp 'gptel-make-openai-oauth)
                  (gptel-make-openai-oauth "ChatGPT"))))
+  (my-gptel--sync-chatgpt chatgpt)
   (setq gptel-backend (or chatgpt my-openrouter-backend)
         gptel-model (if chatgpt
                         (car (gptel-backend-models chatgpt))

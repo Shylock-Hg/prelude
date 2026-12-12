@@ -30,9 +30,13 @@ config (e.g. `~/.emacs.d/personal/ai.el`).
 
 ### ChatGPT subscription
 
-The bundled `personal/my-gptel.el` defaults to **ChatGPT** and the first
-model listed by its OAuth backend. Older gptel versions without OAuth
-support fall back to **OpenRouter**.
+The bundled `personal/my-gptel.el` defaults to **ChatGPT** and selects the
+first visible model in `~/.codex/models_cache.json` at startup. If you set
+`CODEX_HOME`, Prelude reads `models_cache.json` from that directory.
+Run `M-x my-gptel-refresh-models` after Codex updates the cache to reload
+the list without changing your selection. A missing, invalid or empty
+cache leaves the previous list in place, initially gptel's OAuth defaults.
+Older gptel versions without OAuth support fall back to **OpenRouter**.
 
 If you use only `prelude-ai`, add
 `(gptel-make-openai-oauth "ChatGPT")` to your personal config.

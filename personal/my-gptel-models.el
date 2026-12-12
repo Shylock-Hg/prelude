@@ -219,10 +219,34 @@ existing `dashscope.aliyuncs.com' key from auth-source."
               (request 1))
           (error (finish (error-message-string err))))))))
 
+(defun my-gptel--sync-chatgpt (backend)
+  "Update BACKEND from visible Codex models, in cache order.
+Keep the previous list if the cache is unavailable or unusable."
+  (when backend
+    (let* ((home (getenv "CODEX_HOME"))
+           (file (expand-file-name "models_cache.json"
+                                   (if (string-empty-p (or home ""))
+                                       "~/.codex" home)))
+           (models
+            (ignore-errors
+              (with-temp-buffer
+                (insert-file-contents file)
+                (let ((cache (json-parse-buffer :object-type 'alist
+                                                :array-type 'list)))
+                  (cl-loop for row in (alist-get 'models cache)
+                           for slug = (alist-get 'slug row)
+                           when (and (equal (alist-get 'visibility row) "list")
+                                     (stringp slug)
+                                     (not (string-blank-p slug)))
+                           collect (intern slug)))))))
+      (when models
+        (setf (gptel-backend-models backend) (delete-dups models))))))
+
 (defun my-gptel-refresh-models ()
-  "Refresh the configured gptel catalogs asynchronously.
+  "Read the local Codex cache and refresh remote catalogs asynchronously.
 Keep the current choices if a catalog cannot be refreshed."
   (interactive)
+  (my-gptel--sync-chatgpt (ignore-errors (gptel-get-backend "ChatGPT")))
   (pcase-dolist (`(,name . ,url) (my-gptel--catalog-urls))
     (my-gptel--refresh-catalog name url (called-interactively-p 'interactive))))
 
