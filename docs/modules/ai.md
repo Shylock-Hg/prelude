@@ -30,16 +30,19 @@ config (e.g. `~/.emacs.d/personal/ai.el`).
 
 ### ChatGPT subscription
 
-The bundled `personal/my-gptel.el` registers **ChatGPT** alongside
-the default OpenRouter backend. If you use only `prelude-ai`, add
+The bundled `personal/my-gptel.el` defaults to **ChatGPT** and the first
+model listed by its OAuth backend. Older gptel versions without OAuth
+support fall back to **OpenRouter**.
+
+If you use only `prelude-ai`, add
 `(gptel-make-openai-oauth "ChatGPT")` to your personal config.
 If that function is missing, upgrade gptel and restart Emacs.
 
 1. Run `M-x gptel-openai-oauth-login` and sign in with your ChatGPT
    account in the browser. For Emacs over SSH, set
    `gptel-openai-oauth-login-method` to `device` before signing in.
-2. Run `M-x gptel-menu` and select **ChatGPT** and a model available
-   with your subscription. The separate **OpenAI** backend uses an API key.
+2. Use `M-x gptel-menu` to change models or select **ChatGPT** if
+   you use only `prelude-ai`. Choose a model your subscription includes.
 
 ### Anthropic (Claude)
 
@@ -52,13 +55,16 @@ If that function is missing, upgrade gptel and restart Emacs.
 
 ### OpenAI
 
-OpenAI is gptel's default backend, so you only need to set the key
-and the model:
+Set the `OPENAI_API_KEY` environment variable and add the following to
+your personal config to register the **OpenAI** API backend. This keeps
+**ChatGPT** as the startup default.
 
 ```emacs-lisp
-(setq gptel-api-key (getenv "OPENAI_API_KEY")
-      gptel-model 'gpt-4o)
+(setq gptel-api-key (getenv "OPENAI_API_KEY"))
+(gptel-make-openai "OpenAI" :key 'gptel-api-key :stream t)
 ```
+
+After loading the config, run `M-x gptel-menu` and choose `OpenAI:gpt-4o`.
 
 ### Local Ollama
 

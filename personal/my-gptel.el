@@ -37,10 +37,6 @@
                   :key 'gptel-api-key-from-auth-source
                   :stream t)
 
-;; Older gptel releases lack the subscription backend.
-(when (fboundp 'gptel-make-openai-oauth)
-  (gptel-make-openai-oauth "ChatGPT"))
-
 (gptel-make-openai "Zhipu GLM"
     :host "open.bigmodel.cn"                  ; Zhipu API host
     :endpoint "/api/paas/v4/chat/completions" ; Chat endpoint
@@ -111,10 +107,13 @@
   :models my-gptel-nvidia-models)
 
 
-(setq
-  gptel-model my-gptel-openrouter-default-model
-  gptel-backend my-openrouter-backend
-  )
+;; Older gptel releases lack the subscription backend.
+(let ((chatgpt (when (fboundp 'gptel-make-openai-oauth)
+                 (gptel-make-openai-oauth "ChatGPT"))))
+  (setq gptel-backend (or chatgpt my-openrouter-backend)
+        gptel-model (if chatgpt
+                        (car (gptel-backend-models chatgpt))
+                      my-gptel-openrouter-default-model)))
 
 (unless noninteractive
   (my-gptel--load-catalog-caches)

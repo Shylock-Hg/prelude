@@ -71,7 +71,7 @@ When OAUTH is non-nil, include the ChatGPT backend constructor."
             (with-temp-file (expand-file-name "gptel-openai-oauth.el" package-directory)
               (insert ";;;###autoload\n"
                       "(defun gptel-make-openai-oauth (name)\n"
-                      "  (gptel-make-openai name :host \"chatgpt.com\"))\n"
+                      "  (gptel-make-openai name :host \"chatgpt.com\" :models '(first-model second-model)))\n"
                       "(provide 'gptel-openai-oauth)\n")))
           (with-temp-buffer
             (let ((status
@@ -93,11 +93,18 @@ When OAUTH is non-nil, include the ChatGPT backend constructor."
 
 (defun my-gptel-test--chatgpt ()
   (should (equal (gptel-backend-host (gptel-get-backend "ChatGPT")) "chatgpt.com"))
+  (should (eq gptel-backend (gptel-get-backend "ChatGPT")))
+  (should (eq gptel-model 'first-model)))
+
+(defun my-gptel-test--openrouter-fallback ()
   (should (eq gptel-backend (gptel-get-backend "OpenRouter")))
   (should (eq gptel-model my-gptel-openrouter-default-model)))
 
-(ert-deftest my-gptel-registers-chatgpt-without-changing-defaults ()
+(ert-deftest my-gptel-defaults-to-chatgpt ()
   (my-gptel-test--with-config t 'my-gptel-test--chatgpt t))
+
+(ert-deftest my-gptel-falls-back-to-openrouter-without-oauth ()
+  (my-gptel-test--with-config t 'my-gptel-test--openrouter-fallback))
 
 (defun my-gptel-test--deliver-catalog (callback body code)
   "Deliver BODY and HTTP CODE to a queued CALLBACK."
