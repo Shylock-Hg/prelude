@@ -32,6 +32,7 @@ goto_chg_dir=$(dependency_path goto-chg)
 
 emacs --batch -Q -L "$evil_dir" -L "$goto_chg_dir" -L personal \
   -l test/my-utils-test.el \
+  -l test/my-web-chat-test.el \
   -l test/my-vendor-test.el \
   -f ert-run-tests-batch-and-exit
 

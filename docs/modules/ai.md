@@ -70,3 +70,19 @@ backend-specific options and the full list of supported providers.
 - For agentic editing workflows, take a look at
   [aidermacs](https://github.com/MatthewZMD/aidermacs) — it's not
   bundled here but pairs naturally with this module.
+
+## Web chat
+
+The personal configuration includes two commands that use your browser
+session without a gptel backend or API key.
+
+1. Select text and run `M-x my/chatgpt-web` or `M-x my/gemini-web`.
+   If the region is inactive, the command uses the last Evil visual
+   selection in the current buffer. With neither, it asks for a prompt.
+2. Paste into the chat in your default browser, review the text and send.
+   Sign in first if needed.
+
+The prompt goes into the Emacs kill ring and, when available, the system
+clipboard. The browser opens a fixed URL without the prompt. In terminal
+Emacs without clipboard integration, you can yank the prompt with
+`C-y` in a scratch buffer and copy it using your terminal.

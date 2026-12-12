@@ -35,6 +35,7 @@
 (require 'my-ocaml)
 (require 'my-github-copilot)
 (require 'my-gptel)
+(require 'my-web-chat)
 (require 'my-agent-shell)
 (require 'my-pilish)
 (require 'my-gptel-agent)

@@ -6,6 +6,8 @@
 
 ### New features
 
+- [#97](https://forgejo.shylockhg.me/shylock/prelude/issues/97) adds `my/chatgpt-web` and `my/gemini-web` to [copy prompts and open web chats](docs/modules/ai.md#web-chat).
+
 - Vendor [forge-jo](https://forgejo.shylockhg.me/shylock/forge-jo) in the personal Git configuration instead of installing the upstream `forge` package, so the Forgejo backend is available while keeping the existing `forge` feature and configuration.
 
 - [#83](https://forgejo.shylockhg.me/shylock/prelude/issues/83): Install the document reader as `emureader` from GNU ELPA and build its MuPDF module on interactive startup when needed.
