@@ -13,6 +13,10 @@
     (define-key org-mode-map [remap evil-jump-to-tag] #'org-open-at-point))
   (define-key org-mode-map [remap evil-jump-backward] #'org-mark-ring-goto))
 
+(with-eval-after-load 'org
+  (setq org-agenda-show-all-dates nil)
+  )
+
 (defun my/org-generate-index (dir)
   (interactive "DDirectory: ")
   (let ((index (expand-file-name "index.org" dir))
