@@ -6,6 +6,8 @@
 
 ### New features
 
+- [#107](https://forgejo.shylockhg.me/shylock/prelude/issues/107): Use the official TLAPS language server (`tlapm_lsp --stdio`) with Eglot in TLA+ buffers.
+
 - Sync gptel's ChatGPT model list from the local Codex cache at startup and with `M-x my-gptel-refresh-models`.
 
 - Vendor [forge-jo](https://forgejo.shylockhg.me/shylock/forge-jo) in the personal Git configuration instead of installing the upstream `forge` package, so the Forgejo backend is available while keeping the existing `forge` feature and configuration.

@@ -50,6 +50,22 @@
       (my-tree-sitter-ensure-grammar 'rust)
       (should (= attempts 2)))))
 
+(defvar tla-ts-mode-hook nil)
+
+(ert-deftest my-tla-starts-tlapm-over-stdio ()
+  (require 'eglot)
+  (let ((features features)
+        (load-path load-path)
+        (eglot-server-programs nil)
+        (tla-ts-mode-hook nil))
+    (provide 'tla-ts-mode)
+    (cl-letf (((symbol-function 'my-vendor-install-git) #'ignore)
+              ((symbol-function 'my-tree-sitter-ensure-grammar) #'ignore))
+      (load "my-tla" nil t))
+    (should (equal (alist-get 'tla-ts-mode eglot-server-programs)
+                   '("tlapm_lsp" "--stdio")))
+    (should (memq #'eglot-ensure tla-ts-mode-hook))))
+
 ;; Exercise the real Rust configuration without installing packages or starting
 ;; language servers.  Keep the fake features scoped to this load.
 (defvar super-save-predicates nil)

@@ -4,7 +4,7 @@
 
 ;; Configure TLA+ support: the `tla-ts-mode' major mode backed by the
 ;; `tlaplus' tree-sitter grammar for syntax highlighting, and Eglot with
-;; `tla-sany-lsp' for LSP features.
+;; the official TLAPS language server.
 
 ;;; Code:
 
@@ -24,15 +24,11 @@
 
 (my-tree-sitter-ensure-grammar 'tlaplus)
 
-;; `tla-sany-lsp' is a TLA+ language server built on `tla2sany'.  Install it
-;; from https://github.com/jimmy-zx/tla-sany-lsp (`pip install -e .'; tested
-;; at commit a2eb46b) and put `tla2tools.jar' on `CLASSPATH'.  Use the v1.8.0
-;; prerelease jar, which provides `tla2sany.output.OutErrSanyOutput'; the
-;; stable v1.7.4 jar lacks it and the server aborts before the LSP handshake:
-;; https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
+;; Install TLAPS with its language server and put `tlapm_lsp' and
+;; `tlapm' on PATH.  See https://github.com/tlaplus/tlapm/tree/main/lsp
 (with-eval-after-load 'eglot
   (add-to-list 'eglot-server-programs
-               '(tla-ts-mode . ("tla-sany-lsp"))))
+               '(tla-ts-mode . ("tlapm_lsp" "--stdio"))))
 
 (add-hook 'tla-ts-mode-hook #'eglot-ensure)
 
