@@ -30,6 +30,7 @@
 (require 'my-lsp-clangd)
 (require 'my-rust)
 (require 'my-typst)
+(require 'my-lean)
 (require 'my-cmake)
 (require 'my-tla)
 (require 'my-ocaml)

@@ -62,6 +62,10 @@ emacs --batch -Q -L personal \
   -f ert-run-tests-batch-and-exit
 
 emacs --batch -Q -L core -L personal \
+  -l test/my-lean-test.el \
+  -f ert-run-tests-batch-and-exit
+
+emacs --batch -Q -L core -L personal \
   -l test/my-ocaml-test.el \
   -f ert-run-tests-batch-and-exit
 
