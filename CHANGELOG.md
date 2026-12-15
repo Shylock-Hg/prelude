@@ -29,6 +29,8 @@
 
 - [#81](https://forgejo.shylockhg.me/shylock/prelude/issues/81): Keep the Treemacs sidebar full-height when opening Eat and other bottom popups, including Magit's diff menu.
 
+- Use the text font for Ef theme line numbers to prevent fragments of digits from remaining after scrolling to the end of a buffer.
+
 - [#78](https://forgejo.shylockhg.me/shylock/prelude/issues/78): Use `h`/`l` for horizontal movement in Magit buffers, including diff buffers, while keeping the original help, log and log-refresh commands on `H`, `L` and `C-l`.
 
 - Make Eat terminfo visible to GPG pinentry so signed Git commits can prompt for a passphrase from Eat.

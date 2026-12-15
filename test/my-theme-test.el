@@ -1,8 +1,32 @@
-;;; my-theme-test.el --- Theme startup regressions -*- lexical-binding: t -*-
+;;; my-theme-test.el --- Theme startup regressions -*- lexical-binding: t; -*-
+;;
+;; Copyright © 2011-2025 Bozhidar Batsov
+;;
+;; Author: Bozhidar Batsov <bozhidar@batsov.com>
+;; URL: https://github.com/bbatsov/prelude
+
+;; This file is not part of GNU Emacs.
 
 ;;; Commentary:
 
 ;; Exercise the default theme and overrides through Prelude's startup entrypoint.
+
+;;; License:
+
+;; This program is free software; you can redistribute it and/or
+;; modify it under the terms of the GNU General Public License
+;; as published by the Free Software Foundation; either version 3
+;; of the License, or (at your option) any later version.
+;;
+;; This program is distributed in the hope that it will be useful,
+;; but WITHOUT ANY WARRANTY; without even the implied warranty of
+;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+;; GNU General Public License for more details.
+;;
+;; You should have received a copy of the GNU General Public License
+;; along with GNU Emacs; see the file COPYING.  If not, write to the
+;; Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
+;; Boston, MA 02110-1301, USA.
 
 ;;; Code:
 
@@ -88,7 +112,16 @@
 
 (defun my-theme-test--ef-theme-p (theme)
   "Return non-nil when THEME belongs to the Ef collection."
-  (and (featurep 'ef-themes) (memq theme ef-themes-items)))
+  ;; Ef 2.3 registers the Halloween themes but omits them from ef-themes-items.
+  (and (featurep 'ef-themes) (assq theme ef-themes-with-properties)))
+
+(defun my-theme-test--check-line-numbers ()
+  "Check that line numbers use the text font with mixed fonts enabled."
+  (should modus-themes-mixed-fonts)
+  (dolist (face '(line-number line-number-major-tick line-number-minor-tick))
+    (should (eq (face-attribute face :inherit) 'default)))
+  (should (equal (face-attribute 'line-number-current-line :inherit)
+                 '(bold default))))
 
 (ert-deftest my-theme-test-startup-enables-ef-melissa-light ()
   (my-theme-test--load-auto-startup)
@@ -97,6 +130,7 @@
                                            "^my-theme-.*\\.el\\'"))
   (should (file-exists-p my-theme-test--modus-module))
   (should (equal custom-enabled-themes '(ef-melissa-light)))
+  (my-theme-test--check-line-numbers)
   (should (featurep 'ef-themes))
   (should-not (my-theme-test--ef-takeover-p))
   (should (eq (key-binding (kbd "<f5>")) 'ef-themes-rotate))
@@ -107,12 +141,18 @@
   (should-not (facep 'company-tooltip))
   (let ((display-type (frame-parameter nil 'display-type)))
     (unwind-protect
-        (cl-letf (((symbol-function 'display-color-cells) (lambda (&rest _) 256)))
+        (cl-letf (((symbol-function 'display-color-cells) (lambda (&rest _) 256))
+                  ;; Keep the simulated color display when switching themes.
+                  ((symbol-function 'frame-set-background-mode) #'ignore))
           (set-frame-parameter nil 'display-type 'color)
           (defface company-tooltip '((t :inherit default))
             "Stand-in for Company's late face declaration.")
           (should (eq (face-attribute 'company-tooltip :inherit)
-                      'modus-themes-fixed-pitch)))
+                      'modus-themes-fixed-pitch))
+          (modus-themes-load-theme 'ef-dark)
+          (my-theme-test--check-line-numbers)
+          (should (face-foreground 'line-number))
+          (should (face-foreground 'line-number-current-line)))
       (set-frame-parameter nil 'display-type display-type)))
   ;; <f5> rotates through the Ef collection.
   (let (loaded)
@@ -153,4 +193,5 @@
     (should (featurep 'my-theme))
     (should (equal custom-enabled-themes '(modus-vivendi)))))
 
+(provide 'my-theme-test)
 ;;; my-theme-test.el ends here
