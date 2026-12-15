@@ -137,6 +137,19 @@ passed on to the shell, as you'd expect.
 
 [smart-bol]: https://emacsredux.com/blog/2013/05/22/smarter-navigation-to-the-beginning-of-a-line/
 
+## Keyboard input stops after closing a Git editor frame
+
+If mouse clicks still work but Emacs ignores keys after a commit or rebase,
+the X input method (XIM) connection may have stalled. On X11 and XWayland,
+this fork's personal configuration uses Fcitx5 through GTK when
+`GTK_IM_MODULE` is `fcitx` or `fcitx5` and Emacs supports
+`x-gtk-use-native-input`.
+
+Install the Fcitx5 GTK 3 input module (`fcitx5-gtk` on Arch Linux) and
+restart Emacs. Opening another `emacsclient` frame reuses the same process.
+To verify the setup, close a Git editor frame, then switch between English
+and your Fcitx5 input method in the original frame.
+
 ## Poor ido matching performance on large datasets
 
 Prelude's `ido` module swaps the default `ido` flex matching with the
