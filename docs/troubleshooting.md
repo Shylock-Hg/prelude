@@ -29,6 +29,13 @@ git clone https://github.com/bbatsov/prelude.git /tmp/prelude
 emacs --init-directory=/tmp/prelude
 ```
 
+## Emacs asks before quitting
+
+The personal configuration sets `confirm-kill-emacs` to `yes-or-no-p`.
+If you press <kbd>C-x C-c</kbd> or close the last frame by mistake,
+answer <kbd>n</kbd> to keep Emacs open. In Evil, use <kbd>C-w c</kbd>
+to close a split without risking an exit on the last window.
+
 ## Errors after updating Prelude
 
 Update with <kbd>M-x prelude-update</kbd> rather than a plain
