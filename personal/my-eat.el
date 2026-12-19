@@ -434,10 +434,14 @@ while hidden."
 (advice-add 'eat--pre-prompt :before #'my-eat--forget-input-start)
 (advice-add 'eat--pre-cmd :before #'my-eat--forget-input-start)
 
+(defun my-eat--shell-prompt-active-p ()
+  "Return non-nil while shell integration marks an active input prompt."
+  (and (markerp my-eat--input-start)
+       (eq (marker-buffer my-eat--input-start) (current-buffer))))
+
 (defun my-eat--editable-position-p (position)
   "Return non-nil when POSITION is a known editable terminal position."
-  (and (markerp my-eat--input-start)
-       (eq (marker-buffer my-eat--input-start) (current-buffer))
+  (and (my-eat--shell-prompt-active-p)
        (<= my-eat--input-start position)
        (my-eat--same-terminal-line-p position)))
 
@@ -522,15 +526,14 @@ right prompts, suggestions and blank cells left behind by redisplay."
     (goto-char (eat-term-display-cursor eat-terminal))))
 
 (defun my-eat--self-input (original n &optional event)
-  "Send EVENT N times through ORIGINAL and drain the shell's response.
-Process all queued output and wait for an idle output interval before
-returning point to the terminal cursor.  This handles completion, history,
-kill/yank and wrapping without predicting the shell's resulting input."
-  (let ((synchronize (and (my-eat--terminal-editing-p)
-                          (bound-and-true-p evil-insert-state-minor-mode))))
-    (prog1 (funcall original n event)
-      (when (and synchronize (my-eat--terminal-editing-p))
-        (my-eat--drain-shell-output)))))
+  "Send EVENT N times through ORIGINAL and synchronize at shell prompts.
+Leave input asynchronous in running programs, which may never stop
+producing output long enough for the shell synchronization wait."
+  (prog1 (funcall original n event)
+    (when (and (my-eat--terminal-editing-p)
+               (bound-and-true-p evil-insert-state-minor-mode)
+               (my-eat--shell-prompt-active-p))
+      (my-eat--drain-shell-output))))
 
 (defun my-eat--evil-append-line (original count &optional vcount)
   "Append COUNT times at the shell input end, or call ORIGINAL with VCOUNT.
