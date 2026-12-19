@@ -1,6 +1,15 @@
 ;;; -*- lexical-binding: t -*-
 
 
+;; Prelude restores the pre-startup threshold on `emacs-startup-hook'.
+(defun prelude-set-runtime-gc-threshold ()
+  "Allow 128 MiB of allocation between automatic garbage collections."
+  (setq gc-cons-threshold (* 128 1024 1024)))
+
+(if (or noninteractive after-init-time)
+    (prelude-set-runtime-gc-threshold)
+  (add-hook 'emacs-startup-hook #'prelude-set-runtime-gc-threshold t))
+
 ;; set mirrors
 ;; Prefer the local ELPA mirror when it exists (the usual setup on the
 ;; personal machine); otherwise use the public Tsinghua ELPA mirror so a
