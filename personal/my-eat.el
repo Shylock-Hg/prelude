@@ -631,6 +631,7 @@ Only characterwise ranges on the current terminal line are supported."
   (evil-set-initial-state 'eat-mode 'insert)
   (define-key evil-normal-state-map (kbd my-eat-toggle-key) #'my/eat-toggle)
   (evil-define-key 'insert eat-mode-map
+    (kbd "C-q") #'eat-quoted-input
     (kbd my-eat-toggle-key) #'my/eat-toggle)
   (evil-define-key 'normal eat-mode-map
     (kbd ",c") #'my/eat-new
