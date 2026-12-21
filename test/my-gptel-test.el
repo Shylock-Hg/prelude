@@ -62,12 +62,13 @@ When OAUTH is non-nil, include the ChatGPT backend constructor."
             (insert "(define-package \"gptel\" \"1.0\" \"Test fixture\" nil)\n"))
           (with-temp-file (expand-file-name "gptel.el" package-directory)
             (insert ";;; -*- lexical-binding: t -*-\n"
-                    "(cl-defstruct gptel-backend name host models)\n"
+                    "(cl-defstruct gptel-backend name host models key stream)\n"
                     "(defvar gptel--known-backends nil)\n"
                     "(defun gptel-get-backend (name) (cdr (assoc name gptel--known-backends)))\n"
-                    "(defun gptel-make-openai (name &rest args)\n"
-                    "  (let ((backend (make-gptel-backend :name name :host (plist-get args :host)\n"
-                    "                                     :models (plist-get args :models))))\n"
+                    "(cl-defun gptel-make-openai (name &key (host \"api.openai.com\")\n"
+                    "                                  (models '(api-first api-second)) key stream endpoint)\n"
+                    "  (let ((backend (make-gptel-backend :name name :host host :models models\n"
+                    "                                     :key key :stream stream)))\n"
                     "    (push (cons name backend) gptel--known-backends) backend))\n"
                     "(defun gptel-make-xai (&rest args) args)\n"
                     "(provide 'gptel)\n"))
@@ -100,22 +101,32 @@ When OAUTH is non-nil, include the ChatGPT backend constructor."
 (ert-deftest my-gptel-recovers-missing-autoloads-off-load-path ()
   (my-gptel-test--with-config nil))
 
-(defun my-gptel-test--chatgpt ()
-  (should (equal (gptel-backend-host (gptel-get-backend "ChatGPT")) "chatgpt.com"))
-  (should (eq gptel-backend (gptel-get-backend "ChatGPT")))
-  (should (eq gptel-model 'first-model)))
+(defun my-gptel-test--openai-default ()
+  "Check the active API backend and its model selection."
+  (should (eq gptel-backend (gptel-get-backend "OpenAI")))
+  (should (equal (gptel-backend-host gptel-backend) "api.openai.com"))
+  (should (eq (gptel-backend-key gptel-backend) 'gptel-api-key))
+  (should (gptel-backend-stream gptel-backend))
+  (should (equal (gptel-backend-models gptel-backend) '(api-first api-second)))
+  (should (eq gptel-model 'api-first)))
 
-(defun my-gptel-test--openrouter-fallback ()
-  (should (eq gptel-backend (gptel-get-backend "OpenRouter")))
-  (should (eq gptel-model my-gptel-openrouter-default-model)))
+(defun my-gptel-test--with-chatgpt ()
+  "Check that ChatGPT remains available as a separate backend."
+  (my-gptel-test--openai-default)
+  (let ((chatgpt (gptel-get-backend "ChatGPT")))
+    (should (equal (gptel-backend-host chatgpt) "chatgpt.com"))
+    (should (equal (gptel-backend-models chatgpt) '(first-model second-model)))))
 
-(ert-deftest my-gptel-defaults-to-chatgpt ()
-  (my-gptel-test--with-config t 'my-gptel-test--chatgpt t))
+(ert-deftest my-gptel-defaults-to-openai-with-oauth ()
+  (my-gptel-test--with-config t 'my-gptel-test--with-chatgpt t))
+
+(ert-deftest my-gptel-defaults-to-openai-without-oauth ()
+  (my-gptel-test--with-config t 'my-gptel-test--openai-default))
 
 (defun my-gptel-test--codex-cache ()
   "Check startup, refresh and recovery from unusable caches."
-  (should (eq gptel-model 'gpt-6.3-astra))
-  (should (equal (gptel-backend-models gptel-backend)
+  (my-gptel-test--openai-default)
+  (should (equal (gptel-backend-models (gptel-get-backend "ChatGPT"))
                  '(gpt-6.3-astra second)))
   (cl-letf (((symbol-function 'my-gptel--catalog-urls) #'ignore))
     (dolist (data '("{\"models\":[{\"slug\":\"new\",\"visibility\":\"list\"}]}"
@@ -123,14 +134,11 @@ When OAUTH is non-nil, include the ChatGPT backend constructor."
       (with-temp-file (expand-file-name "models_cache.json" (getenv "CODEX_HOME"))
         (insert data))
       (my-gptel-refresh-models)
-      (should (equal (gptel-backend-models gptel-backend) '(new)))
-      (should (eq gptel-model 'gpt-6.3-astra)))))
+      (should (equal (gptel-backend-models (gptel-get-backend "ChatGPT")) '(new)))
+      (my-gptel-test--openai-default))))
 
 (ert-deftest my-gptel-syncs-chatgpt-from-codex ()
   (my-gptel-test--with-config t 'my-gptel-test--codex-cache 'cached))
-
-(ert-deftest my-gptel-falls-back-to-openrouter-without-oauth ()
-  (my-gptel-test--with-config t 'my-gptel-test--openrouter-fallback))
 
 (defun my-gptel-test--deliver-catalog (callback body code)
   "Deliver BODY and HTTP CODE to a queued CALLBACK."
@@ -163,7 +171,7 @@ When OAUTH is non-nil, include the ChatGPT backend constructor."
       (should (equal (gptel-backend-models backend) my-gptel-openrouter-models))
       (my-gptel-test--deliver-catalog callback body 200)
       (should (equal (gptel-backend-models backend) expected))
-      (should (eq gptel-model my-gptel-openrouter-default-model))
+      (my-gptel-test--openai-default)
       (should (file-exists-p file))
       (setq backend (gptel-make-openai "OpenRouter" :models my-gptel-openrouter-models))
       (my-gptel--load-catalog-caches)

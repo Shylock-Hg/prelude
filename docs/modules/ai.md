@@ -28,15 +28,33 @@ prompt, or the region when it's active (that's gptel's own default).
 Configure your backend and its authentication in your personal
 config (e.g. `~/.emacs.d/personal/ai.el`).
 
+### OpenAI API
+
+The bundled `personal/my-gptel.el` starts with **OpenAI** and the first
+model in gptel's OpenAI API model list. Use `M-x gptel-menu` to switch
+models or providers, including OpenRouter.
+
+By default, gptel looks up the API key in `auth-source` under the host
+`api.openai.com` and login `apikey`. To use an environment variable
+instead, set `OPENAI_API_KEY` before starting Emacs and add
+`(setq gptel-api-key (getenv "OPENAI_API_KEY"))` to your personal config.
+
+If you use only `prelude-ai`, add the following to select the same default.
+
+```emacs-lisp
+(setq gptel-backend (gptel-make-openai "OpenAI" :key 'gptel-api-key :stream t)
+      gptel-model (car (gptel-backend-models gptel-backend)))
+```
+
 ### ChatGPT subscription
 
-The bundled `personal/my-gptel.el` defaults to **ChatGPT** and selects the
-first visible model in `~/.codex/models_cache.json` at startup. If you set
+The bundled config also registers **ChatGPT** when gptel supports OAuth.
+Its model list comes from the visible models in
+`~/.codex/models_cache.json` at startup. If you set
 `CODEX_HOME`, Prelude reads `models_cache.json` from that directory.
 Run `M-x my-gptel-refresh-models` after Codex updates the cache to reload
 the list without changing your selection. A missing, invalid or empty
 cache leaves the previous list in place, initially gptel's OAuth defaults.
-Older gptel versions without OAuth support fall back to **OpenRouter**.
 
 If you use only `prelude-ai`, add
 `(gptel-make-openai-oauth "ChatGPT")` to your personal config.
@@ -45,8 +63,8 @@ If that function is missing, upgrade gptel and restart Emacs.
 1. Run `M-x gptel-openai-oauth-login` and sign in with your ChatGPT
    account in the browser. For Emacs over SSH, set
    `gptel-openai-oauth-login-method` to `device` before signing in.
-2. Use `M-x gptel-menu` to change models or select **ChatGPT** if
-   you use only `prelude-ai`. Choose a model your subscription includes.
+2. Use `M-x gptel-menu` to select **ChatGPT** and a model your
+   subscription includes.
 
 ### Anthropic (Claude)
 
@@ -56,19 +74,6 @@ If that function is missing, upgrade gptel and restart Emacs.
                       :key (getenv "ANTHROPIC_API_KEY"))
       gptel-model 'claude-sonnet-4-6)
 ```
-
-### OpenAI
-
-Set the `OPENAI_API_KEY` environment variable and add the following to
-your personal config to register the **OpenAI** API backend. This keeps
-**ChatGPT** as the startup default.
-
-```emacs-lisp
-(setq gptel-api-key (getenv "OPENAI_API_KEY"))
-(gptel-make-openai "OpenAI" :key 'gptel-api-key :stream t)
-```
-
-After loading the config, run `M-x gptel-menu` and choose `OpenAI:gpt-4o`.
 
 ### Local Ollama
 

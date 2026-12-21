@@ -25,14 +25,6 @@
 (require 'gptel)
 (require 'my-gptel-models)
 
-;; from auth source by default
-;;(setq gptel-api-key #'gptel-api-key-from-auth-source)
-
-;;(setq
-  ;;gptel-model 'gemini-2.5-flash
-  ;;gptel-backend (gptel-make-gemini "Gemini"
-                  ;;:key 'gptel-api-key-from-auth-source
-                  ;;:stream t))
 (gptel-make-gemini "Gemini"
                   :key 'gptel-api-key-from-auth-source
                   :stream t)
@@ -108,13 +100,11 @@
 
 
 ;; Older gptel releases lack the subscription backend.
-(let ((chatgpt (when (fboundp 'gptel-make-openai-oauth)
-                 (gptel-make-openai-oauth "ChatGPT"))))
-  (my-gptel--sync-chatgpt chatgpt)
-  (setq gptel-backend (or chatgpt my-openrouter-backend)
-        gptel-model (if chatgpt
-                        (car (gptel-backend-models chatgpt))
-                      my-gptel-openrouter-default-model)))
+(when (fboundp 'gptel-make-openai-oauth)
+  (my-gptel--sync-chatgpt (gptel-make-openai-oauth "ChatGPT")))
+
+(setq gptel-backend (gptel-make-openai "OpenAI" :key 'gptel-api-key :stream t)
+      gptel-model (car (gptel-backend-models gptel-backend)))
 
 (unless noninteractive
   (my-gptel--load-catalog-caches)

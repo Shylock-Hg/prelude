@@ -6,6 +6,8 @@
 
 ### New features
 
+- [#117](https://forgejo.shylockhg.me/shylock/prelude/issues/117): Default gptel to the OpenAI API in the personal configuration and keep ChatGPT subscriptions available separately.
+
 - Ask for confirmation before quitting Emacs from the personal configuration.
 
 - [#107](https://forgejo.shylockhg.me/shylock/prelude/issues/107): Use the official TLAPS language server (`tlapm_lsp --stdio`) with Eglot in TLA+ buffers.
