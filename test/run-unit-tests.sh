@@ -53,9 +53,10 @@ run_theme_test() {
     -l test/my-theme-test.el \
     --eval "(ert-run-tests-batch-and-exit '$1)"
 }
-run_theme_test my-theme-test-startup-enables-ef-melissa-light
+run_theme_test my-theme-test-startup-enables-modus-operandi-deuteranopia
 run_theme_test my-theme-test-startup-honors-nil-theme-override
 run_theme_test my-theme-test-startup-honors-named-theme-override
+run_theme_test my-theme-test-startup-honors-installed-ef-theme-override
 
 emacs --batch -Q -L personal \
   -l test/my-language-config-test.el \

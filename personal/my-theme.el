@@ -9,7 +9,7 @@
 
 ;;; Commentary:
 
-;; Configure Ef before Prelude enables its theme and loads its modules.
+;; Configure Modus before Prelude enables its theme and loads its modules.
 
 ;;; License:
 
@@ -31,28 +31,29 @@
 ;;; Code:
 
 ;; A preload file can still choose a different theme or set this to nil.
-(defvar prelude-theme (quote ef-melissa-light))
+(defvar prelude-theme 'modus-operandi-deuteranopia)
 
-(defun prelude-ef-line-number-fonts (theme)
-  "Use the text font for line numbers when enabling an Ef THEME."
+(defun prelude-modus-line-number-fonts (theme)
+  "Use the text font for line numbers when enabling a Modus or Ef THEME."
   ;; A different baseline in the gutter can make numbered rows one pixel
   ;; taller and leave fragments of digits when scrolling past the last line.
-  (when (eq (plist-get (get theme 'theme-properties) :family) 'ef-themes)
+  (when (memq (plist-get (get theme 'theme-properties) :family)
+              '(modus-themes ef-themes))
     (dolist (face '(line-number line-number-major-tick line-number-minor-tick))
       (set-face-attribute face nil :inherit 'default))
     (set-face-attribute 'line-number-current-line nil :inherit '(bold default))))
 
-(use-package ef-themes
+(use-package modus-themes
   :ensure t
   :demand t
   :bind
-  (("<f5>" . ef-themes-rotate)
-   ("C-<f5>" . ef-themes-select)
-   ("M-<f5>" . ef-themes-load-random))
+  (("<f5>" . modus-themes-rotate)
+   ("C-<f5>" . modus-themes-select)
+   ("M-<f5>" . modus-themes-load-random))
   :config
   (setq modus-themes-mixed-fonts t)
   (setq modus-themes-italic-constructs t)
-  (add-hook 'enable-theme-functions #'prelude-ef-line-number-fonts))
+  (add-hook 'enable-theme-functions #'prelude-modus-line-number-fonts))
 
 (provide 'my-theme)
 ;;; my-theme.el ends here

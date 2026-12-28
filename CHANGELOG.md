@@ -6,6 +6,8 @@
 
 ### New features
 
+- [#119](https://forgejo.shylockhg.me/shylock/prelude/issues/119): Use `modus-operandi-deuteranopia` as the personal default theme and switch the F5 shortcuts to Modus themes.
+
 - [#117](https://forgejo.shylockhg.me/shylock/prelude/issues/117): Default gptel to the OpenAI API in the personal configuration and keep ChatGPT subscriptions available separately.
 
 - Ask for confirmation before quitting Emacs from the personal configuration.

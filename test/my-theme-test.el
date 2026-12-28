@@ -81,6 +81,7 @@
                      (pcase feature
                        ('prelude-packages
                         (should-not (featurep 'my-theme))
+                        (should-not (featurep 'modus-themes))
                         (should-not (featurep 'ef-themes))
                         (should-not custom-enabled-themes)
                         feature)
@@ -105,15 +106,9 @@
           (load (expand-file-name "init.el" my-theme-test--repo-root)))
       (delete-directory user-emacs-directory t))))
 
-(defun my-theme-test--ef-takeover-p ()
-  "Return non-nil when the Ef takeover mode is enabled."
-  (and (boundp 'ef-themes-take-over-modus-themes-mode)
-       (symbol-value 'ef-themes-take-over-modus-themes-mode)))
-
-(defun my-theme-test--ef-theme-p (theme)
-  "Return non-nil when THEME belongs to the Ef collection."
-  ;; Ef 2.3 registers the Halloween themes but omits them from ef-themes-items.
-  (and (featurep 'ef-themes) (assq theme ef-themes-with-properties)))
+(defun my-theme-test--modus-theme-p (theme)
+  "Return non-nil when THEME belongs to the Modus collection."
+  (memq theme modus-themes-items))
 
 (defun my-theme-test--check-line-numbers ()
   "Check that line numbers use the text font with mixed fonts enabled."
@@ -123,19 +118,20 @@
   (should (equal (face-attribute 'line-number-current-line :inherit)
                  '(bold default))))
 
-(ert-deftest my-theme-test-startup-enables-ef-melissa-light ()
+(ert-deftest my-theme-test-startup-enables-modus-operandi-deuteranopia ()
   (my-theme-test--load-auto-startup)
   (should (featurep 'my-theme))
   (should-not (directory-files-recursively my-theme-test--preload-dir
                                            "^my-theme-.*\\.el\\'"))
   (should (file-exists-p my-theme-test--modus-module))
-  (should (equal custom-enabled-themes '(ef-melissa-light)))
+  (should (equal custom-enabled-themes '(modus-operandi-deuteranopia)))
   (my-theme-test--check-line-numbers)
-  (should (featurep 'ef-themes))
-  (should-not (my-theme-test--ef-takeover-p))
-  (should (eq (key-binding (kbd "<f5>")) 'ef-themes-rotate))
-  (should (eq (key-binding (kbd "C-<f5>")) 'ef-themes-select))
-  (should (eq (key-binding (kbd "M-<f5>")) 'ef-themes-load-random))
+  (should (featurep 'modus-themes))
+  (should-not (featurep 'ef-themes))
+  (should modus-themes-italic-constructs)
+  (should (eq (key-binding (kbd "<f5>")) 'modus-themes-rotate))
+  (should (eq (key-binding (kbd "C-<f5>")) 'modus-themes-select))
+  (should (eq (key-binding (kbd "M-<f5>")) 'modus-themes-load-random))
   ;; Batch frames report monochrome. Match color face specs while checking
   ;; that a face declared after startup receives the active theme's settings.
   (should-not (facep 'company-tooltip))
@@ -149,37 +145,37 @@
             "Stand-in for Company's late face declaration.")
           (should (eq (face-attribute 'company-tooltip :inherit)
                       'modus-themes-fixed-pitch))
-          (modus-themes-load-theme 'ef-dark)
+          (modus-themes-load-theme 'modus-vivendi-deuteranopia)
           (my-theme-test--check-line-numbers)
           (should (face-foreground 'line-number))
           (should (face-foreground 'line-number-current-line)))
       (set-frame-parameter nil 'display-type display-type)))
-  ;; <f5> rotates through the Ef collection.
+  ;; <f5> rotates through the Modus collection.
   (let (loaded)
     (cl-letf (((symbol-function 'modus-themes-load-theme)
                (lambda (theme &optional _hook) (setq loaded theme))))
       (call-interactively (key-binding (kbd "<f5>")))
-      (should (my-theme-test--ef-theme-p loaded))))
-  ;; C-<f5> prompts with the Ef collection.
+      (should (my-theme-test--modus-theme-p loaded))))
+  ;; C-<f5> prompts with the Modus collection.
   (let (loaded prompted)
     (cl-letf (((symbol-function 'modus-themes-select-prompt)
                (lambda (&rest _)
                  (setq prompted (modus-themes-get-themes))
-                 'ef-dark))
+                 'modus-vivendi))
               ((symbol-function 'modus-themes-load-theme)
                (lambda (theme &optional _hook) (setq loaded theme))))
       (call-interactively (key-binding (kbd "C-<f5>")))
-      (should (eq loaded 'ef-dark))
-      (should (memq 'ef-dark prompted))
-      (should (memq 'ef-melissa-light prompted))
-      (should (seq-every-p #'my-theme-test--ef-theme-p prompted))))
-  ;; M-<f5> chooses at random from the Ef collection.
+      (should (eq loaded 'modus-vivendi))
+      (should (memq 'modus-vivendi prompted))
+      (should (memq 'modus-operandi-deuteranopia prompted))
+      (should (seq-every-p #'my-theme-test--modus-theme-p prompted))))
+  ;; M-<f5> chooses at random from the Modus collection.
   (let (loaded)
     (cl-letf (((symbol-function 'modus-themes-load-theme)
                (lambda (theme &optional _hook) (setq loaded theme)))
               ((symbol-function 'random) (lambda (_limit) 0)))
       (call-interactively (key-binding (kbd "M-<f5>")))
-      (should (my-theme-test--ef-theme-p loaded)))))
+      (should (my-theme-test--modus-theme-p loaded)))))
 
 (ert-deftest my-theme-test-startup-honors-nil-theme-override ()
   (let ((prelude-theme nil))
@@ -192,6 +188,15 @@
     (my-theme-test--load-auto-startup)
     (should (featurep 'my-theme))
     (should (equal custom-enabled-themes '(modus-vivendi)))))
+
+(ert-deftest my-theme-test-startup-honors-installed-ef-theme-override ()
+  ;; An installed Ef package adds its directory through its autoloads.
+  (let ((custom-theme-load-path (cons (file-name-directory (locate-library "ef-themes"))
+                                      custom-theme-load-path))
+        (prelude-theme 'ef-melissa-light))
+    (my-theme-test--load-auto-startup)
+    (should (equal custom-enabled-themes '(ef-melissa-light)))
+    (my-theme-test--check-line-numbers)))
 
 (provide 'my-theme-test)
 ;;; my-theme-test.el ends here
