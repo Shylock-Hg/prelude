@@ -157,6 +157,74 @@
       (should (eq (lookup-key insert (kbd my-eat-toggle-key))
                   #'my/eat-toggle)))))
 
+(ert-deftest my-eat-evil-escape-preserves-terminal-whitespace ()
+  "Escape must leave protected terminal output intact and restore Normal keys."
+  (dolist (mode '(semi-char char))
+    (with-temp-buffer
+      (eat-mode)
+      (setq buffer-read-only nil
+            eat--semi-char-mode (eq mode 'semi-char)
+            eat--char-mode (eq mode 'char))
+      (evil-local-mode 1)
+      (insert (propertize "  " 'read-only t 'field 'eat-terminal))
+      (should (evil-insert-state-p))
+      ;; Escape before the post-command hook clears Evil's cleanup flag.
+      (should evil-maybe-remove-spaces)
+      (call-interactively (key-binding [escape]))
+      (should (evil-normal-state-p))
+      (should (eq (key-binding "j") #'evil-next-line))
+      (should (equal (buffer-string) "  "))
+      (should (get-text-property (point-min) 'read-only)))))
+
+(ert-deftest my-eat-evil-escape-preserves-line-mode-scrollback ()
+  "Appending then escaping on protected scrollback must restore Normal state."
+  (save-window-excursion
+    (with-temp-buffer
+      (switch-to-buffer (current-buffer))
+      (eat-mode)
+      (setq eat-terminal (eat-term-make (current-buffer) (point)))
+      (eat-line-mode)
+      (evil-normal-state)
+      (setq eat--pending-output-chunks '("  \r\n> "))
+      (eat--process-output-queue (current-buffer))
+      (goto-char (point-min))
+      (should (get-text-property (point) 'read-only))
+      (execute-kbd-macro (kbd "a <escape>"))
+      (should (evil-normal-state-p))
+      (should (eq (key-binding "j") #'evil-next-line))
+      (should (equal (buffer-string) "  \n> ")))))
+
+(ert-deftest my-eat-evil-escape-preserves-spaces-after-window-switch ()
+  "Visiting an Eat window must not lose spaces typed in another buffer."
+  (save-window-excursion
+    (delete-other-windows)
+    (with-temp-buffer
+      (eat-mode)
+      (evil-normal-state)
+      (set-window-buffer (split-window-below) (current-buffer))
+      (with-temp-buffer
+        (switch-to-buffer (current-buffer))
+        (evil-normal-state)
+        ;; Run the real post-command hooks in both windows.
+        (execute-kbd-macro (kbd "a C-x o C-x o SPC SPC <escape>"))
+        (should (evil-normal-state-p))
+        (should (equal (buffer-string) "  "))))))
+
+(ert-deftest my-eat-evil-escape-cleans-editable-whitespace ()
+  "Keep Evil's whitespace cleanup in ordinary buffers and Eat line mode."
+  (dolist (line-mode '(nil t))
+    (with-temp-buffer
+      (when line-mode
+        (eat-mode)
+        (setq eat-terminal (eat-term-make (current-buffer) (point)))
+        (eat-line-mode))
+      (evil-local-mode 1)
+      (evil-insert-state)
+      (insert "  ")
+      (call-interactively (key-binding [escape]))
+      (should (evil-normal-state-p))
+      (should (zerop (buffer-size))))))
+
 (ert-deftest my-eat-overrides-a-minor-mode-normal-binding ()
   "The toggle wins over a minor mode's Evil normal-state binding."
   (evil-define-key 'normal my-eat-test-shadow-mode-map

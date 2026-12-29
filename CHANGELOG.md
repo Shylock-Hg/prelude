@@ -33,6 +33,8 @@
 
 ### Bugs fixed
 
+- [#121](https://forgejo.shylockhg.me/shylock/prelude/issues/121): Make Escape return Evil to Normal state on read-only whitespace in Eat without changing terminal output.
+
 - [#81](https://forgejo.shylockhg.me/shylock/prelude/issues/81): Keep the Treemacs sidebar full-height when opening Eat and other bottom popups, including Magit's diff menu.
 
 - Use the text font for Ef theme line numbers to prevent fragments of digits from remaining after scrolling to the end of a buffer.

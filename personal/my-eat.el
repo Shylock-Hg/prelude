@@ -123,6 +123,7 @@ inheriting Eat's TERMINFO.  Ncurses can find the entries here instead."
 (declare-function evil-define-key "evil-core")
 (declare-function evil-get-auxiliary-keymap "evil-core")
 (declare-function evil-set-initial-state "evil-core")
+(defvar evil-maybe-remove-spaces)
 (defvar evil-normal-state-map)
 
 (defvar my-eat-toggle-key "C-t"
@@ -582,6 +583,17 @@ When returning from scrollback, resume input at the terminal cursor."
       (my-eat--move-terminal-cursor (point)))
      (t (goto-char (eat-term-display-cursor eat-terminal))))))
 
+(defun my-eat--evil-insert-exit ()
+  "Keep Evil from deleting terminal whitespace when leaving Insert state."
+  ;; Evil tracks this flag with a global post-command hook.  Keep them
+  ;; in sync across window switches and cancel only the pending deletion.
+  (when (and evil-maybe-remove-spaces
+             (derived-mode-p 'eat-mode)
+             (or (not eat--line-mode)
+                 (text-property-not-all (line-beginning-position)
+                                        (line-end-position) 'read-only nil)))
+    (setq evil-maybe-remove-spaces nil)))
+
 (defun my-eat--evil-delete (original beg end type &optional register yank-handler)
   "Send Evil deletion from BEG to END to Eat, or call ORIGINAL.
 TYPE, REGISTER and YANK-HANDLER retain their usual Evil meanings.
@@ -628,6 +640,7 @@ Only characterwise ranges on the current terminal line are supported."
 
 (with-eval-after-load 'evil
   (add-hook 'evil-insert-state-entry-hook #'my-eat--evil-insert-entry)
+  (add-hook 'evil-insert-state-exit-hook #'my-eat--evil-insert-exit)
   (advice-add 'evil-delete :around #'my-eat--evil-delete)
   (advice-add 'evil-change :around #'my-eat--evil-change)
   (advice-add 'evil-append-line :around #'my-eat--evil-append-line)
