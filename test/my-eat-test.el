@@ -53,6 +53,23 @@
   (dolist (command '(my/eat-toggle my/eat-new my/eat-next my/eat-prev))
     (should (commandp command))))
 
+(ert-deftest my-eat-disables-line-numbers-locally ()
+  "Keep the full terminal width while ordinary buffers retain line numbers."
+  (let ((was-enabled global-display-line-numbers-mode))
+    (unwind-protect
+        (progn
+          (global-display-line-numbers-mode 1)
+          (with-temp-buffer
+            (eat-mode)
+            (should-not display-line-numbers-mode)
+            (should-not display-line-numbers))
+          (with-temp-buffer
+            (text-mode)
+            (should display-line-numbers-mode)
+            (should display-line-numbers)))
+      (unless was-enabled
+        (global-display-line-numbers-mode -1)))))
+
 (ert-deftest my-eat-clear-erases-scrollback ()
   "The private terminfo makes ncurses `clear' emit CSI 3 J."
   (should (equal my-eat-terminfo-directory

@@ -16,6 +16,9 @@
 (prelude-require-package 'eat)
 (require 'eat)
 
+;; A wider line-number gutter can make full-width terminal rows wrap.
+(add-hook 'eat-mode-hook (lambda () (display-line-numbers-mode -1)))
+
 ;; Eat measures scrollback in characters, not bytes or lines.
 (setq eat-term-scrollback-size (* 128 1024 1024))
 
