@@ -41,16 +41,10 @@ if you prefer to use Pi's saved trust decisions.
 
 ## Conversation titles in Eat
 
-For the interactive `pi` CLI in an Eat terminal (not `M-x pilish`), try:
-
-```sh
-pi -e ~/.emacs.d/utils/pi-eat-title.ts
-```
-
-Adjust the path if Prelude is installed elsewhere. To enable this for regular
-`pi` invocations, symlink the file into `~/.pi/agent/extensions/`. The
-extension does nothing outside the interactive UI in Eat. Tested with Pi
-1.12.0 and Eat 0.9.4.
+Install the separate [pi-extension-el](https://forgejo.shylockhg.me/shylock/pi-extension-el)
+package following its README, then run `pi` in an Eat terminal. Prelude
+provides the `prelude-pi-title` message handler on the Emacs side. This
+integration does not affect `M-x pilish`.
 
 After the first successful reply the buffer becomes, for example,
 `*eat*<2>: Fix Eat scrollback`. The extension makes a separate, potentially
