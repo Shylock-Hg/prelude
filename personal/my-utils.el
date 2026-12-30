@@ -78,7 +78,7 @@ directory, even without Eat shell integration.  Otherwise use
           (forward-line (1- line))))
       buffer)))
 
-(defun my/open-file-selected ()
+(defun my/open-selected ()
   "Open a selected HTTP(S) URL or file path with an optional line number.
 Use the active region or the most recent Evil visual selection.
 Open URLs with `browse-url'.  Resolve relative paths against the

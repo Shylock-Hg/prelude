@@ -29,7 +29,7 @@ Return the command's result or propagate its error."
           (switch-to-buffer source)
           (insert text)
           (funcall setup)
-          (save-window-excursion (my/open-file-selected)))
+          (save-window-excursion (my/open-selected)))
       (when (buffer-live-p source)
         (kill-buffer source)))))
 
@@ -58,7 +58,7 @@ mimicking the region being deactivated by the `C-,' minibuffer."
   (when (file-exists-p file)
     (delete-file file)))
 
-(ert-deftest my-open-file-selected-browses-web-urls-from-region ()
+(ert-deftest my-open-selected-browses-web-urls-from-region ()
   (let ((case-fold-search nil)
         opened)
     (cl-letf (((symbol-function 'browse-url) (lambda (url) (push url opened)))
@@ -70,7 +70,7 @@ mimicking the region being deactivated by the `C-,' minibuffer."
         (should (equal (pop opened) url))
         (should-not opened)))))
 
-(ert-deftest my-open-file-selected-ignores-buffer-whitespace-syntax ()
+(ert-deftest my-open-selected-ignores-buffer-whitespace-syntax ()
   "A tilde can have whitespace syntax, as in BibTeX buffers."
   (let ((url "https://example.org/~user/paper.pdf#page:42")
         opened)
@@ -83,7 +83,7 @@ mimicking the region being deactivated by the `C-,' minibuffer."
                                 (my-utils-test--active-region)))
       (should (equal opened (list url))))))
 
-(ert-deftest my-open-file-selected-browses-last-evil-url ()
+(ert-deftest my-open-selected-browses-last-evil-url ()
   (skip-unless (featurep 'evil))
   (let ((url "https://example.org/path")
         opened)
@@ -91,7 +91,7 @@ mimicking the region being deactivated by the `C-,' minibuffer."
       (my-utils-test--run url (lambda () (my-utils-test--evil-selection t)))
       (should (equal opened url)))))
 
-(ert-deftest my-open-file-selected-requires-a-whole-web-url ()
+(ert-deftest my-open-selected-requires-a-whole-web-url ()
   (cl-letf (((symbol-function 'browse-url)
              (lambda (_) (ert-fail "Unexpected browser call"))))
     (dolist (text '("see https://example.org" "https://example.org extra"
@@ -99,7 +99,7 @@ mimicking the region being deactivated by the `C-,' minibuffer."
       (should-error (my-utils-test--run text #'my-utils-test--active-region)
                     :type 'user-error))))
 
-(ert-deftest my-open-file-selected-opens-plain-path-from-region ()
+(ert-deftest my-open-selected-opens-plain-path-from-region ()
   (let ((file (make-temp-file "my-utils-test-"))
         target)
     (unwind-protect
@@ -109,7 +109,7 @@ mimicking the region being deactivated by the `C-,' minibuffer."
           (should (equal target (get-file-buffer file))))
       (my-utils-test--cleanup file target))))
 
-(ert-deftest my-open-file-selected-opens-path-at-line-from-region ()
+(ert-deftest my-open-selected-opens-path-at-line-from-region ()
   (let ((file (make-temp-file "my-utils-test-"))
         target)
     (unwind-protect
@@ -124,7 +124,7 @@ mimicking the region being deactivated by the `C-,' minibuffer."
                      7)))
       (my-utils-test--cleanup file target))))
 
-(ert-deftest my-open-file-selected-uses-active-evil-selection ()
+(ert-deftest my-open-selected-uses-active-evil-selection ()
   (skip-unless (featurep 'evil))
   (let ((file (make-temp-file "my-utils-test-"))
         target)
@@ -138,7 +138,7 @@ mimicking the region being deactivated by the `C-,' minibuffer."
           (should (equal target (get-file-buffer file))))
       (my-utils-test--cleanup file target))))
 
-(ert-deftest my-open-file-selected-uses-last-evil-selection ()
+(ert-deftest my-open-selected-uses-last-evil-selection ()
   "The command still works when `C-,' leaves Evil with a deactivated region."
   (skip-unless (featurep 'evil))
   (let ((file (make-temp-file "my-utils-test-"))
@@ -156,11 +156,11 @@ mimicking the region being deactivated by the `C-,' minibuffer."
                      5)))
       (my-utils-test--cleanup file target))))
 
-(ert-deftest my-open-file-selected-errors-without-selection ()
+(ert-deftest my-open-selected-errors-without-selection ()
   (with-temp-buffer
-    (should-error (my/open-file-selected) :type 'user-error)))
+    (should-error (my/open-selected) :type 'user-error)))
 
-(ert-deftest my-open-file-selected-errors-for-empty-region ()
+(ert-deftest my-open-selected-errors-for-empty-region ()
   (let ((source (generate-new-buffer " *my-utils-test-source*"))
         (transient-mark-mode t))
     (unwind-protect
@@ -170,16 +170,16 @@ mimicking the region being deactivated by the `C-,' minibuffer."
           (goto-char (point-min))
           (push-mark (point-max) t t)
           (activate-mark)
-          (should-error (my/open-file-selected) :type 'user-error))
+          (should-error (my/open-selected) :type 'user-error))
       (kill-buffer source))))
 
-(ert-deftest my-open-file-selected-errors-for-missing-file ()
+(ert-deftest my-open-selected-errors-for-missing-file ()
   (let ((missing (make-temp-file "my-utils-test-missing-")))
     (delete-file missing)
     (should-error (my-utils-test--run missing #'my-utils-test--active-region)
                   :type 'user-error)))
 
-(ert-deftest my-open-file-selected-resolves-relative-paths ()
+(ert-deftest my-open-selected-resolves-relative-paths ()
   (let* ((directory (make-temp-file "my-utils-relative-" t))
          (default-directory (file-name-as-directory directory))
          (file (expand-file-name "file with spaces" directory))
@@ -197,7 +197,7 @@ mimicking the region being deactivated by the `C-,' minibuffer."
       (my-utils-test--cleanup file target)
       (delete-directory directory))))
 
-(ert-deftest my-open-file-selected-uses-live-eat-shell-directory ()
+(ert-deftest my-open-selected-uses-live-eat-shell-directory ()
   "Resolve a selection after shell cd, with stale `default-directory'."
   (skip-unless (file-directory-p "/proc/self"))
   (let* ((directory (make-temp-file "my-utils-eat-" t))
@@ -238,7 +238,7 @@ mimicking the region being deactivated by the `C-,' minibuffer."
               (erase-buffer)
               (insert selection)
               (my-utils-test--active-region)
-              (setq target (save-window-excursion (my/open-file-selected)))
+              (setq target (save-window-excursion (my/open-selected)))
               (should (equal target (get-file-buffer file)))
               (should (= (my-utils-test--line
                           target (with-current-buffer target (point)))
@@ -375,13 +375,13 @@ mimicking the region being deactivated by the `C-,' minibuffer."
         (set-marker evil-visual-beginning nil)
         (set-marker evil-visual-end nil)))))
 
-(ert-deftest my-open-file-selected-errors-for-invalid-last-evil-selection ()
+(ert-deftest my-open-selected-errors-for-invalid-last-evil-selection ()
   (with-temp-buffer
     (insert "selection")
     (let ((evil-visual-beginning (copy-marker 1))
           (evil-visual-end (copy-marker 5)))
       (set-marker evil-visual-end nil)
-      (should-error (my/open-file-selected) :type 'user-error))))
+      (should-error (my/open-selected) :type 'user-error))))
 
 (provide 'my-utils-test)
 ;;; my-utils-test.el ends here
