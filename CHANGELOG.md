@@ -6,6 +6,8 @@
 
 ### New features
 
+- [#127](https://forgejo.shylockhg.me/shylock/prelude/issues/127): Open selected HTTP and HTTPS URLs with `browse-url` from `my/open-file-selected`.
+
 - [#119](https://forgejo.shylockhg.me/shylock/prelude/issues/119): Use `modus-operandi-deuteranopia` as the personal default theme and switch the F5 shortcuts to Modus themes.
 
 - [#117](https://forgejo.shylockhg.me/shylock/prelude/issues/117): Default gptel to the OpenAI API in the personal configuration and keep ChatGPT subscriptions available separately.

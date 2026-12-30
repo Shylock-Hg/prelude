@@ -1,5 +1,6 @@
 ;;; my-utils-test.el --- Tests for personal utility commands. -*- lexical-binding: t; -*-
 
+(require 'cl-lib)
 (require 'ert)
 (require 'my-utils)
 (require 'evil nil t)
@@ -20,7 +21,7 @@
 
 (defun my-utils-test--run (text setup)
   "Insert TEXT in a fresh source buffer, call SETUP, then open the selection.
-Return the opened buffer or the signaled error."
+Return the command's result or propagate its error."
   (let ((source (generate-new-buffer " *my-utils-test-source*"))
         (transient-mark-mode t))
     (unwind-protect
@@ -56,6 +57,47 @@ mimicking the region being deactivated by the `C-,' minibuffer."
     (kill-buffer buffer))
   (when (file-exists-p file)
     (delete-file file)))
+
+(ert-deftest my-open-file-selected-browses-web-urls-from-region ()
+  (let ((case-fold-search nil)
+        opened)
+    (cl-letf (((symbol-function 'browse-url) (lambda (url) (push url opened)))
+              ((symbol-function 'my--selected-file-directory)
+               (lambda () (ert-fail "Unexpected file lookup"))))
+      (dolist (url '("http://localhost:8080"
+                     "HTTPS://example.org/a%20b?q=Emacs&lang=en#part:42"))
+        (my-utils-test--run (concat " \t" url "\n") #'my-utils-test--active-region)
+        (should (equal (pop opened) url))
+        (should-not opened)))))
+
+(ert-deftest my-open-file-selected-ignores-buffer-whitespace-syntax ()
+  "A tilde can have whitespace syntax, as in BibTeX buffers."
+  (let ((url "https://example.org/~user/paper.pdf#page:42")
+        opened)
+    (cl-letf (((symbol-function 'browse-url) (lambda (link) (push link opened)))
+              ((symbol-function 'my--selected-file-directory)
+               (lambda () (ert-fail "Unexpected file lookup"))))
+      (my-utils-test--run url (lambda ()
+                                (set-syntax-table (copy-syntax-table))
+                                (modify-syntax-entry ?~ " ")
+                                (my-utils-test--active-region)))
+      (should (equal opened (list url))))))
+
+(ert-deftest my-open-file-selected-browses-last-evil-url ()
+  (skip-unless (featurep 'evil))
+  (let ((url "https://example.org/path")
+        opened)
+    (cl-letf (((symbol-function 'browse-url) (lambda (link) (setq opened link))))
+      (my-utils-test--run url (lambda () (my-utils-test--evil-selection t)))
+      (should (equal opened url)))))
+
+(ert-deftest my-open-file-selected-requires-a-whole-web-url ()
+  (cl-letf (((symbol-function 'browse-url)
+             (lambda (_) (ert-fail "Unexpected browser call"))))
+    (dolist (text '("see https://example.org" "https://example.org extra"
+                    "http://" "https:///path"))
+      (should-error (my-utils-test--run text #'my-utils-test--active-region)
+                    :type 'user-error))))
 
 (ert-deftest my-open-file-selected-opens-plain-path-from-region ()
   (let ((file (make-temp-file "my-utils-test-"))

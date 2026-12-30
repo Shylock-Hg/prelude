@@ -58,20 +58,9 @@ directory, even without Eat shell integration.  Otherwise use
                 (file-error nil))))))
       default-directory))
 
-(defun my/open-file-selected ()
-  "Open the selected file path and jump to its optional line number.
-The path comes from the active region, an Evil visual selection, or the
-most recent Evil visual selection when the command is invoked via
-`execute-extended-command'.  Resolve relative paths against the current
-Eat shell directory, or `default-directory' in other buffers."
-  (interactive)
-  (let* ((selection (my--selected-text))
-         (selected-text (and selection (string-trim selection)))
-         file line)
-    (unless selection
-      (user-error "No active region or Evil visual selection"))
-    (when (string-empty-p selected-text)
-      (user-error "The selected text is empty"))
+(defun my--open-selected-path (selected-text)
+  "Open the file in SELECTED-TEXT and jump to its optional line number."
+  (let (file line)
     (when (string-match "\\`\\(.+\\):\\([0-9]+\\)\\'" selected-text)
       (let ((line-number (string-to-number (match-string 2 selected-text))))
         (when (> line-number 0)
@@ -88,5 +77,25 @@ Eat shell directory, or `default-directory' in other buffers."
           (goto-char (point-min))
           (forward-line (1- line))))
       buffer)))
+
+(defun my/open-file-selected ()
+  "Open a selected HTTP(S) URL or file path with an optional line number.
+Use the active region or the most recent Evil visual selection.
+Open URLs with `browse-url'.  Resolve relative paths against the
+current Eat shell directory, or `default-directory' in other buffers."
+  (interactive)
+  (let* ((selection (my--selected-text))
+         (selected-text (and selection (string-trim selection))))
+    (unless selection
+      (user-error "No active region or Evil visual selection"))
+    (when (string-empty-p selected-text)
+      (user-error "The selected text is empty"))
+    (if (let ((case-fold-search t))
+          (string-match-p (rx string-start "http" (? "s") "://"
+                              (not (any "/?#" blank cntrl))
+                              (* (not (any blank cntrl))) string-end)
+                          selected-text))
+        (browse-url selected-text)
+      (my--open-selected-path selected-text))))
 
 (provide 'my-utils)

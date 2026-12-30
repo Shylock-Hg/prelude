@@ -69,11 +69,10 @@ vterm configuration (`personal/my-vterm.el`) is kept but no longer loaded
 
 ## Personal utilities and vendor cloning
 
-The utility tests cover selected-file handling in `personal/my-utils.el`, and
-the vendor tests cover clone staging and cleanup in `personal/my-vendor.el`.
-They run offline: Git is stubbed in the vendor tests, and Evil is optional. The
-two Evil integration tests in the utility suite are reported as skipped when
-Evil is unavailable.
+The utility tests cover selected files and web URLs in `personal/my-utils.el`.
+The vendor tests cover clone staging and cleanup in `personal/my-vendor.el`.
+Both suites run offline using stubs for `browse-url` and Git. The utility
+suite skips Evil integration tests when Evil is unavailable.
 
 From the repository root, run:
 

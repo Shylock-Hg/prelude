@@ -719,7 +719,9 @@ Enable optional RIGHT-PROMPT, a public END-WRAPPER widget and VI-MODE."
     (make-directory config)
     (setenv "ZDOTDIR" config)
     (with-temp-file (expand-file-name ".bashrc" home)
-      (insert "export PRELUDE_EAT_TEST_STARTUP=loaded\nPS1='AUTO> '\n")
+      ;; Bash can outlive its sh launcher and write history during cleanup.
+      (insert "unset HISTFILE\n"
+              "export PRELUDE_EAT_TEST_STARTUP=loaded\nPS1='AUTO> '\n")
       (when dynamic
         (insert "PROMPT_COMMAND=\"PS1='THEME> '\"\n"))
       (when vi-mode
