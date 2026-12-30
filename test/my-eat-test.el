@@ -332,6 +332,66 @@ while read line; do echo $line $(stty size); done"))
           (should (buffer-live-p (get-buffer eat-buffer-name))))
       (my-eat-test--kill-terminal eat-buffer-name))))
 
+(defun my-eat-test--pi-message (&rest args)
+  "Send ARGS using the Pi extension's Eat message protocol."
+  (let ((inhibit-read-only t))
+    (eat-term-process-output
+     eat-terminal
+     (concat "\e]51;e;M;"
+             (mapconcat (lambda (field)
+                          (base64-encode-string
+                           (encode-coding-string field 'utf-8) t))
+                        (cons "prelude-pi-title" args) ";")
+             "\e\\"))))
+
+(ert-deftest my-eat-pi-title-replaces-only-the-receiving-terminal-suffix ()
+  "Only Pi messages change the buffer name, never ordinary terminal titles."
+  (with-temp-buffer
+    (eat-mode)
+    (rename-buffer "*my-eat-pi*<2>")
+    (eat-exec (current-buffer) (buffer-name) "cat" nil nil)
+    (unwind-protect
+        (let ((inhibit-read-only t))
+          (my-eat-test--pi-message "  Fix\n scrollback; 中文  ")
+          (should (equal (buffer-name) "*my-eat-pi*<2>: Fix scrollback; 中文"))
+          (my-eat-test--pi-message "Next topic")
+          (eat-term-process-output eat-terminal "\e]0;Other title\a")
+          (my-eat-test--pi-message " \t")
+          (my-eat-test--pi-message "bad" "extra")
+          (should (equal (buffer-name) "*my-eat-pi*<2>: Next topic"))
+          (my-eat-test--pi-message)
+          (should (equal (buffer-name) "*my-eat-pi*<2>"))
+          (my-eat-test--pi-message (make-string 200 ?x))
+          (should (equal (buffer-name) (concat "*my-eat-pi*<2>: " (make-string 60 ?x))))
+          (eat-term-process-output eat-terminal "\e]51;e;B\e\\")
+          (should (equal (buffer-name) "*my-eat-pi*<2>")))
+      (delete-process (get-buffer-process (current-buffer))))))
+
+(ert-deftest my-eat-pi-title-preserves-terminal-identity ()
+  "Toggle finds the same process and new terminals skip occupied base names."
+  (let ((eat-buffer-name "*my-eat-pi-toggle*") (eat-shell "cat"))
+    (unwind-protect
+        (save-window-excursion
+          (my/eat-toggle)
+          (let ((first (current-buffer)) (process (get-buffer-process (current-buffer))))
+            (my-eat-test--pi-message "First")
+            (my/eat-toggle)
+            (should-not (get-buffer-window first))
+            (my/eat-toggle)
+            (should (eq (current-buffer) first))
+            (should (eq (get-buffer-process first) process))
+            (my/eat-new)
+            (should (equal (buffer-name) "*my-eat-pi-toggle*<2>"))
+            (my-eat-test--pi-message "Second")
+            (my/eat-new)
+            (should (equal (buffer-name) "*my-eat-pi-toggle*<3>"))
+            (my/eat-prev)
+            (should (equal (buffer-name) "*my-eat-pi-toggle*<2>: Second"))
+            (should (equal (buffer-name first) "*my-eat-pi-toggle*: First"))))
+      (dolist (buffer (my-eat--buffers))
+        (when (string-prefix-p eat-buffer-name (buffer-name buffer))
+          (my-eat-test--kill-terminal buffer))))))
+
 (ert-deftest my-eat-new-creates-an-independent-session ()
   "`my/eat-new' starts a second terminal next to the default one."
   (let ((eat-buffer-name "*my-eat-new-test*"))

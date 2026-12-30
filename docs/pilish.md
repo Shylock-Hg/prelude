@@ -38,3 +38,24 @@ the personal configuration does not start a Pi session.
 Pilish uses upstream defaults, including approving project-local Pi resources
 at session startup. See upstream's `pilish-project-trust-policy` documentation
 if you prefer to use Pi's saved trust decisions.
+
+## Conversation titles in Eat
+
+For the interactive `pi` CLI in an Eat terminal (not `M-x pilish`), try:
+
+```sh
+pi -e ~/.emacs.d/utils/pi-eat-title.ts
+```
+
+Adjust the path if Prelude is installed elsewhere. To enable this for regular
+`pi` invocations, symlink the file into `~/.pi/agent/extensions/`. The
+extension does nothing outside the interactive UI in Eat. Tested with Pi
+1.12.0 and Eat 0.9.4.
+
+After the first successful reply the buffer becomes, for example,
+`*eat*<2>: Fix Eat scrollback`. The extension makes a separate, potentially
+billable request to the active model with up to six recent user messages and
+final replies (800 characters each). It caches the title in the Pi session
+for resume, without changing the session name. Set `--name` at launch to
+use that name instead and skip the extra request, or override the title with
+`/name`. Exiting Pi restores the original buffer name.

@@ -154,9 +154,50 @@ inheriting Eat's TERMINFO.  Ncurses can find the entries here instead."
 (add-to-list 'eat-semi-char-non-bound-keys (vconcat (kbd my-eat-toggle-key)))
 (eat-update-semi-char-mode-map)
 
+(defvar-local my-eat--pi-base-name nil
+  "Original terminal name while Pi displays a conversation title.")
+
+(defun my-eat--base-name (buffer)
+  "Return BUFFER's name without a temporary Pi title."
+  (or (buffer-local-value 'my-eat--pi-base-name buffer) (buffer-name buffer)))
+
+(defun my-eat--clear-pi-title (&rest _ignored)
+  "Restore the terminal name unless the user has since renamed it."
+  (when my-eat--pi-base-name
+    (when (string-prefix-p (concat my-eat--pi-base-name ": ") (buffer-name))
+      (rename-buffer my-eat--pi-base-name t))
+    (setq my-eat--pi-base-name nil)))
+
+(defun my-eat--pi-title (&rest args)
+  "Display Pi's title in the receiving Eat buffer, or clear it with no ARGS."
+  (when (derived-mode-p 'eat-mode)
+    (pcase args
+      ('nil (my-eat--clear-pi-title))
+      (`(,(and (pred stringp) text))
+       ;; Any terminal program can send a message.  Accept only a short,
+       ;; single-line suffix, never a buffer name or an expression to run.
+       (let ((title (string-trim (replace-regexp-in-string
+                                  "[[:space:][:cntrl:]]+" " " text))))
+         (unless (string-empty-p title)
+           (setq my-eat--pi-base-name (my-eat--base-name (current-buffer)))
+           (rename-buffer (concat my-eat--pi-base-name ": "
+                                  (truncate-string-to-width title 60)) t)))))))
+
+(add-to-list 'eat-message-handler-alist '("prelude-pi-title" . my-eat--pi-title))
+;; A shell prompt also cleans up if Pi was killed without sending a reset.
+(advice-add 'eat--pre-prompt :before #'my-eat--clear-pi-title)
+(add-hook 'eat-exit-hook #'my-eat--clear-pi-title)
+
+(defun my-eat--find-buffer (name)
+  "Find the buffer with terminal base NAME, even while Pi has renamed it."
+  (or (get-buffer name)
+      (seq-find (lambda (buffer)
+                  (equal name (buffer-local-value 'my-eat--pi-base-name buffer)))
+                (buffer-list))))
+
 (defun my-eat--buffers ()
-  "Return the live Eat terminal buffers, ordered by buffer name."
-  (seq-sort-by #'buffer-name #'string<
+  "Return the live Eat terminal buffers, ordered by base name."
+  (seq-sort-by #'my-eat--base-name #'string<
                (seq-filter (lambda (buffer)
                              (with-current-buffer buffer
                                (derived-mode-p 'eat-mode)))
@@ -371,7 +412,8 @@ Show it in a window at the bottom of the frame, or hide its window
 when it is already visible.  The terminal process keeps running
 while hidden."
   (interactive)
-  (let ((window (get-buffer-window eat-buffer-name (selected-frame))))
+  (let* ((terminal (my-eat--find-buffer eat-buffer-name))
+         (window (and terminal (get-buffer-window terminal (selected-frame)))))
     (cond
      (window
       (if (window-parent window)
@@ -380,7 +422,7 @@ while hidden."
      ((derived-mode-p 'eat-mode)
       (bury-buffer))
      (t
-      (let ((buffer (get-buffer-create eat-buffer-name)))
+      (let ((buffer (or terminal (get-buffer-create eat-buffer-name))))
         (my-eat--ensure-process buffer)
         (pop-to-buffer buffer
                        '(display-buffer-at-bottom
@@ -412,9 +454,14 @@ while hidden."
 (defun my/eat-new ()
   "Start a new Eat terminal session."
   (interactive)
-  (let ((buffer (generate-new-buffer eat-buffer-name)))
-    (my-eat--ensure-process buffer)
-    (pop-to-buffer buffer)))
+  ;; `generate-new-buffer' alone would reuse numbers hidden by Pi titles.
+  (let ((name eat-buffer-name) (number 1))
+    (while (my-eat--find-buffer name)
+      (setq number (1+ number)
+            name (format "%s<%d>" eat-buffer-name number)))
+    (let ((buffer (generate-new-buffer name)))
+      (my-eat--ensure-process buffer)
+      (pop-to-buffer buffer))))
 
 (define-key eat-mode-map (kbd my-eat-toggle-key) #'my/eat-toggle)
 
