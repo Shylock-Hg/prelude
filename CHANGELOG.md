@@ -33,6 +33,8 @@
 
 ### Bugs fixed
 
+- [#125](https://forgejo.shylockhg.me/shylock/prelude/issues/125): Preserve the reading position in Pi scrollback when opening the command menu with `C-,` in Eat and cancelling with `C-g`.
+
 - [#123](https://forgejo.shylockhg.me/shylock/prelude/issues/123): Hide line numbers in Eat so full-width Pi output stays aligned as scrollback grows.
 
 - [#121](https://forgejo.shylockhg.me/shylock/prelude/issues/121): Make Escape return Evil to Normal state on read-only whitespace in Eat without changing terminal output.

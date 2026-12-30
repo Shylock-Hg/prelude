@@ -16,8 +16,25 @@
 (prelude-require-package 'eat)
 (require 'eat)
 
-;; A wider line-number gutter can make full-width terminal rows wrap.
-(add-hook 'eat-mode-hook (lambda () (display-line-numbers-mode -1)))
+(defun my-eat--allow-resize-p (_process windows)
+  "Defer sizing WINDOWS while an expanded minibuffer borrows their space.
+Pi clears scrollback on SIGWINCH.  When the minibuffer shrinks, Emacs
+runs its window configuration hook again with the actual dimensions."
+  (let ((mini (active-minibuffer-window)))
+    (not (and mini (> (window-total-height mini) 1)
+              (seq-some (lambda (window)
+                          (eq (window-frame window) (window-frame mini)))
+                        windows)))))
+
+(defun my-eat--configure-display ()
+  "Keep Eat's terminal dimensions stable during redisplay."
+  ;; A wider line-number gutter can make full-width terminal rows wrap.
+  (display-line-numbers-mode -1)
+  ;; Returning nil skips both Eat's own resize and the PTY size change.
+  (add-function :before-while (local 'window-adjust-process-window-size-function)
+                #'my-eat--allow-resize-p))
+
+(add-hook 'eat-mode-hook #'my-eat--configure-display)
 
 ;; Eat measures scrollback in characters, not bytes or lines.
 (setq eat-term-scrollback-size (* 128 1024 1024))

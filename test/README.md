@@ -46,11 +46,19 @@ Run the complete unit suite from a clean checkout:
 test/run-unit-tests.sh
 ```
 
-The runner fetches the exact commits in [the dependency manifest](dependencies.txt)
-on its first run. Sources are cached under
+The runner uses the [dependency manifest](dependencies.txt) to pin Git commits
+and the SHA-256 checksum of the Eat release archive. Sources are cached under
 `${XDG_CACHE_HOME:-$HOME/.cache}/prelude/test-dependencies`; set
 `PRELUDE_TEST_DEPS_DIR` to override this location. Later runs reuse the cache
-without fetching. The Treemacs and Magit integration tests use packages in
+without fetching.
+
+For Eat, the runner uses `PRELUDE_EAT_DIR` if set, then looks for the pinned
+release in `${PRELUDE_ELPA_DIR:-elpa}`, where CI installs it during startup.
+If the release is missing, the runner downloads it from NonGNU ELPA with
+`curl`, verifies it with `sha256sum` and extracts it with `tar`. It verifies
+the cached archive again on every use.
+
+The Treemacs and Magit integration tests use packages in
 `elpa` or `PRELUDE_ELPA_DIR` and skip when those packages are missing.
 GNU Emacs, Git, `sh`, `tic`, `infocmp`, and `clear` must be installed.
 The graphical reader smoke still requires MuPDF and a graphical Emacs.
@@ -130,8 +138,7 @@ prompt. Eat line mode retains ordinary Emacs/Evil editing.
 
 The suite needs GNU Emacs with Evil and Eat sources, plus `bash`, `sh`, `tic`,
 `infocmp`, and `clear` on `PATH`. Zsh startup checks also run when `zsh` is
-available (CI installs it). The runner fetches pinned sources into its
-dependency cache.
+available (CI installs it).
 
 From the repository root, set the package directories (each directory must
 contain `eat.el`, `evil.el`, or `goto-chg.el`) and run:

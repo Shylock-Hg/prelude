@@ -8,6 +8,10 @@
 (require 'eat)
 (require 'my-eat)
 
+;; NonGNU ELPA's Eat 0.9.4 predates this variable.  Bind it dynamically
+;; so `my-eat--shell' sees the shell selected by each test.
+(defvar eat-shell)
+
 ;; Keep the real Evil state machine and its pre/post command hooks active.
 (evil-mode 1)
 
@@ -69,6 +73,65 @@
             (should display-line-numbers)))
       (unless was-enabled
         (global-display-line-numbers-mode -1)))))
+
+(defun my-eat-test--cancel-extended-command (output)
+  "Check the PTY size with live OUTPUT while the command menu is open."
+  (let* ((buffer (current-buffer))
+         (process (get-buffer-process buffer))
+         (size (eat-term-size eat-terminal))
+         (expected (format "%s %d %d" output (cdr size) (car size)))
+         received)
+    (minibuffer-with-setup-hook
+        (lambda ()
+          ;; Simulate Vertico and the redisplay pass omitted in batch.
+          (window-resize (active-minibuffer-window) 5)
+          (window--adjust-process-windows)
+          (with-current-buffer buffer
+            (should (equal (eat-term-size eat-terminal) size))
+            (eat-term-send-string eat-terminal (concat output "\r"))
+            (setq received (my-eat-test--wait-for-text buffer process expected)))
+          (keyboard-quit))
+      (condition-case nil
+          (execute-kbd-macro (kbd my-extended-command-key))
+        (quit nil)))
+    (should received)
+    (window--adjust-process-windows)
+    (should (equal (eat-term-size eat-terminal)
+                   (window-adjust-process-window-size-smallest
+                    process (get-buffer-window-list buffer))))))
+
+(ert-deftest my-eat-extended-command-preserves-scrollback-and-cursor ()
+  "Cancelling the command menu preserves scrollback and cursor tracking."
+  (save-window-excursion
+    (delete-other-windows)
+    (let ((buffer (generate-new-buffer "*my-eat-resize-test*")))
+      (unwind-protect
+          (progn
+            (switch-to-buffer buffer)
+            (eat-mode)
+            ;; Report the actual PTY dimensions with each new line of output.
+            (eat-exec buffer "resize-test" "sh" nil
+                      '("-c" "stty -echo
+i=0
+while [ $i -lt 100 ]; do echo history; i=$((i+1)); done
+echo ready
+while read line; do echo $line $(stty size); done"))
+            (should (my-eat-test--wait-for-text
+                     buffer (get-buffer-process buffer) "ready"))
+            (evil-normal-state)
+            (goto-char (point-min))
+            (forward-line 3)
+            (let ((reading (point)))
+              (my-eat-test--cancel-extended-command "reading")
+              (should (= (point) reading)))
+            (goto-char (eat-term-display-cursor eat-terminal))
+            (my-eat-test--cancel-extended-command "following")
+            (should (= (point) (eat-term-display-cursor eat-terminal)))
+            (let ((height (cdr (eat-term-size eat-terminal))))
+              (split-window-below)
+              (window--adjust-process-windows)
+              (should (< (cdr (eat-term-size eat-terminal)) height))))
+        (my-eat-test--kill-terminal (buffer-name buffer))))))
 
 (ert-deftest my-eat-clear-erases-scrollback ()
   "The private terminfo makes ncurses `clear' emit CSI 3 J."
